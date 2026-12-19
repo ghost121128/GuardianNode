@@ -1,0 +1,1200 @@
+/* Hold the main reading column together as the navigation changes width. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  min-width: 0;
+}
+.shell,
+.workspace,
+.tools,
+.top,
+.page-heading,
+main,
+.overview,
+.card,
+dialog,
+.modal,
+.summary > div,
+.posture-body,
+.donut-wrap,
+.two > *,
+.world > *,
+.insight-list > * {
+  min-inline-size: 0;
+}
+.shell .workspace {
+  padding-left: max(var(--pad), env(safe-area-inset-left));
+  padding-right: max(var(--pad), env(safe-area-inset-right));
+  padding-bottom: max(var(--gap), env(safe-area-inset-bottom));
+}
+.shell .top {
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+.shell aside {
+  overscroll-behavior: contain;
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  scrollbar-width: thin;
+}
+.shell .cardhead,
+.panel-head,
+.shell h1,
+.shell h2,
+.shell p,
+.results button,
+.settings,
+.details,
+dd,
+.rule,
+.notice {
+  overflow-wrap: anywhere;
+}
+.sensor-short {
+  display: none;
+}
+.tools .profile b {
+  max-width: 100px;
+}
+.modalhead {
+  position: sticky;
+  top: -1px;
+  isolation: isolate;
+  z-index: 5;
+  background: var(--bg);
+  padding: 10px 0;
+  margin: 0 0 10px;
+}
+.shell dialog {
+  max-height: 90vh;
+  max-height: calc(
+    100dvh - max(28px, env(safe-area-inset-top)) - max(28px, env(safe-area-inset-bottom))
+  );
+  overscroll-behavior: contain;
+  max-width: calc(100% - 22px);
+}
+.shell .modal {
+  padding-top: 0;
+}
+.shell .modalhead {
+  padding: 16px 0 10px;
+}
+.shell .modalhead .icon {
+  flex-shrink: 0;
+}
+.modal .details dl > div {
+  flex-wrap: wrap;
+}
+.details dd {
+  max-width: 100%;
+}
+dl > div {
+  flex-wrap: wrap;
+}
+.results button > span:first-child {
+  min-width: 0;
+}
+.world {
+  grid-template-columns: minmax(0, 1.25fr) minmax(135px, 1fr);
+}
+.table-card .scroll {
+  overscroll-behavior-x: contain;
+}
+.shell .table-card table {
+  font-variant-numeric: tabular-nums;
+}
+.table-card .mono {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 116px;
+}
+.shell .table-card .asset-name > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.asset-table .plain {
+  white-space: normal;
+}
+.summary > div strong {
+  font-size: clamp(19px, 1.85vw, 30px);
+  overflow-wrap: anywhere;
+}
+.settings form .input input {
+  width: 100%;
+}
+.shell .settings > label {
+  font-size: 14px;
+  cursor: pointer;
+}
+.settings .rule > div {
+  min-width: 0;
+}
+.shell .settings input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.shell .city-list button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shell .filters {
+  min-width: 0;
+}
+.shell .input {
+  min-width: 0;
+}
+.shell .input input {
+  width: 100%;
+}
+.key-list,
+.recent-body,
+.asset-bars button,
+.insight-list button span,
+.shell .asset-bars .asset-name,
+.timeline-line button {
+  min-width: 0;
+}
+.recent-body small {
+  font-variant-numeric: tabular-nums;
+}
+.timeline-line button {
+  overflow-wrap: anywhere;
+}
+.map-panel .pin:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.shell .tools .search span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shell .insight-list button {
+  min-width: 0;
+}
+.shell .insight-list button > span:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+/* Keep the previous frame inside the panel as Recharts measures a resize. */
+.shell .chart .plot,
+.shell .trend-graph {
+  min-width: 0;
+  overflow: hidden;
+}
+@media (min-width: 961px) {
+  .shell .top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(36px, auto) minmax(27px, auto);
+  }
+  .top .page-heading {
+    min-width: 0;
+  }
+  .shell .workspace {
+    max-width: clamp(1920px, 94vw, 2640px);
+  }
+  .overview-lower > .overview-panel {
+    min-height: 226px;
+  }
+  .shell .trend-graph {
+    min-height: 130px;
+  }
+  .chartrow {
+    grid-template-columns: minmax(0, 1.9fr) minmax(285px, 1fr);
+  }
+  .shell .map-space .world-map {
+    max-width: calc((var(--upper-height) - 76px) * 2.4);
+  }
+  .expanded .map-space .world-map {
+    max-width: none;
+  }
+  .shell .overview-charts > .overview-panel {
+    min-height: 220px;
+  }
+  .shell .two,
+  .rule-grid {
+    align-items: stretch;
+  }
+}
+@media (min-width: 961px) and (max-width: 1180px) {
+  .tools .search {
+    width: 167px;
+  }
+  .tools .profile {
+    padding-left: 10px;
+  }
+  .tools .profile span:nth-child(2),
+  .tools .profile > svg {
+    display: none;
+  }
+  .tools .icon {
+    width: 33px;
+  }
+  .shell .page-heading p {
+    line-height: 1.35;
+  }
+  .shell .page-heading h1 {
+    font-size: 20px;
+  }
+  .shell .tools {
+    gap: 10px;
+  }
+  .shell .top {
+    column-gap: 10px;
+  }
+  .shell .summary > div {
+    padding: 16px;
+  }
+}
+@media (min-width: 1600px) {
+  .shell {
+    --upper-height: clamp(288px, 29vh, 405px);
+    --lower-height: clamp(273px, 26.3vh, 360px);
+    --time-height: clamp(145px, 15.4vh, 205px);
+    --stat-height: clamp(115px, 12vh, 170px);
+  }
+  .shell .posture-ring {
+    max-width: min(210px, calc(var(--lower-height) - 80px));
+  }
+  .shell .key-list button {
+    min-height: 23px;
+  }
+  .asset-bars button {
+    max-height: 65px;
+  }
+  .latest-list button {
+    max-height: 80px;
+  }
+}
+@media (min-width: 1920px) {
+  .shell {
+    --sidebar: clamp(248px, 12vw, 288px);
+    --small: clamp(13px, 0.7vw, 16px);
+    --label: clamp(15px, 0.8vw, 18px);
+    --panel-title: clamp(18px, 1vw, 22px);
+    --panel-pad: clamp(22px, 1.17vw, 30px);
+  }
+  .shell.collapsed {
+    --sidebar: 82px;
+  }
+  .page-heading h1 {
+    font-size: clamp(28px, 1.4vw, 34px);
+  }
+  .page-heading p,
+  .tools .sensor-state,
+  .tools .search,
+  .tools .profile b,
+  .shell .top .range select,
+  .shell nav button,
+  .shell .help-button {
+    font-size: var(--label);
+  }
+  .shell .tools .icon {
+    min-height: 41px;
+    width: 41px;
+  }
+  .shell .top {
+    grid-template-rows: minmax(44px, auto) minmax(34px, auto);
+    margin-bottom: 4px;
+  }
+  .tools .search {
+    min-height: 42px;
+  }
+  .top .range select {
+    min-height: 33px;
+  }
+  .tools .profile small,
+  .timeline-line small,
+  .recent-body small,
+  .recent-state small,
+  .recent-state > span {
+    font-size: var(--small);
+  }
+  .shell .brandbar {
+    min-height: 96px;
+  }
+  .shell .stat-box strong {
+    font-size: clamp(34px, 1.9vw, 45px);
+  }
+  .stat-box .stat-icon {
+    width: 56px;
+  }
+  .stat-icon svg {
+    width: 26px;
+    height: 26px;
+  }
+  .timeline-line b,
+  .recent-body b {
+    font-size: var(--label);
+  }
+  .timeline-line button {
+    gap: 8px;
+  }
+  .overview .posture-copy button {
+    padding: 12px 15px;
+  }
+  .shell .two,
+  .shell .rule-grid,
+  .shell .table-card,
+  .shell .chartrow,
+  .shell .filters,
+  .shell .summary,
+  .shell .report,
+  .shell .settings {
+    font-size: 16px;
+  }
+  .shell .cardhead h2,
+  .shell .pad h2 {
+    font-size: var(--panel-title);
+  }
+  .shell td,
+  .shell th,
+  .shell .plain,
+  .shell .mono,
+  .shell .status,
+  .shell .state {
+    font-size: var(--label);
+  }
+  .shell .chart,
+  .shell .insights {
+    min-height: clamp(350px, 35vh, 480px);
+  }
+  .shell .globe .world svg {
+    max-width: 420px;
+  }
+  .shell .world button,
+  .shell .ranking button,
+  .shell .insight-list b {
+    font-size: var(--label);
+  }
+}
+@media (min-width: 2600px) {
+  .shell .workspace {
+    max-width: 2650px;
+  }
+  .shell .donut {
+    max-width: 285px;
+  }
+  .shell .top {
+    padding-top: 24px;
+  }
+  .shell .overview {
+    --gap: 24px;
+  }
+  .shell .overview-charts > .overview-panel {
+    min-height: 354px;
+  }
+  .shell .overview-lower > .overview-panel {
+    min-height: 316px;
+  }
+}
+@media (max-width: 960px) {
+  .shell aside {
+    visibility: hidden;
+    max-width: calc(100% - 42px);
+    width: 246px;
+  }
+  .shell aside.open {
+    visibility: visible;
+    transform: none;
+    box-shadow: 14px 0 35px #07192d35;
+  }
+  .shell:has(aside.open) main {
+    pointer-events: none;
+  }
+  body:has(aside.open) {
+    overflow: hidden;
+  }
+  .shell .close-nav {
+    width: 37px;
+    height: 38px;
+  }
+  .shell .tools {
+    gap: 12px;
+  }
+  .shell .tools .profile,
+  .shell .tools .sensor-state {
+    min-height: 36px;
+  }
+  .shell .tools {
+    padding-right: 6px;
+  }
+  .shell .tools .bell > span {
+    right: -5px;
+  }
+  .top .range select {
+    min-height: 32px;
+  }
+  .shell .top .mini-brand {
+    font-size: 15px;
+  }
+  .shell .top .menu,
+  .tools .icon,
+  .shell .top .search {
+    min-height: 36px;
+  }
+  .shell .tools .icon,
+  .top .menu {
+    width: 36px;
+  }
+  .shell .overview-panel .panel-head {
+    min-height: 43px;
+  }
+  .panel-head > button,
+  .select-mini select,
+  .map-panel .panel-head > button {
+    min-height: 29px;
+  }
+  .shell .posture-copy button {
+    min-height: 36px;
+  }
+  .shell .world-map {
+    max-width: 495px;
+  }
+  .shell .expanded .world-map {
+    max-width: none;
+  }
+  .shell .map-legend button {
+    min-height: 26px;
+  }
+  .shell .map-legend {
+    margin-bottom: 8px;
+  }
+  .shell .summary > div {
+    padding: 14px;
+  }
+  .shell .summary > div strong {
+    font-size: clamp(19px, 3vw, 24px);
+  }
+  .shell .key-list button {
+    min-height: 22px;
+  }
+  .shell .timeline-line button {
+    padding-block: 0;
+  }
+  .shell .asset-name,
+  .shell .latest-list b {
+    font-size: 12px;
+  }
+  .shell .table-card .cardhead {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .shell .filters .input {
+    min-width: 155px;
+  }
+  .rule-grid .panel-head {
+    flex-wrap: wrap;
+  }
+  .shell .settings form,
+  .settings .rule {
+    flex-wrap: wrap;
+  }
+  .shell .settings form label {
+    min-width: 135px;
+  }
+  .shell .page-heading p {
+    line-height: 1.35;
+  }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .shell .tools .search {
+    width: 190px;
+  }
+  .shell .tools .search kbd {
+    display: none;
+  }
+  .shell .chartrow {
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 0.68fr);
+  }
+  .shell .two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .world {
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 1fr);
+    padding: 16px 13px;
+  }
+  .world button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 860px) {
+  .shell .tools .profile {
+    display: none;
+  }
+  .top .mini-brand span {
+    display: inline;
+  }
+  .shell .top .tools {
+    gap: 10px;
+  }
+  .shell .overview-lower > .recent,
+  .shell .overview-lower > .top-assets {
+    min-height: 242px;
+  }
+  .rule-grid .card,
+  .settings.card {
+    padding: 18px;
+  }
+  .shell .settings form .btn {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 800px) {
+  .shell .filters select,
+  .shell .input input,
+  .shell .details .btn {
+    font-size: 14px;
+  }
+  .shell .input input {
+    min-height: 40px;
+  }
+  .shell .table-card .cardhead h2 {
+    font-size: 16px;
+  }
+  .shell .summary {
+    gap: 10px;
+  }
+  .shell .table-card:not(.detections) table,
+  .shell .table-card:not(.detections) tbody {
+    display: block;
+    width: 100%;
+  }
+  .shell .table-card:not(.detections) thead {
+    position: absolute;
+    clip-path: inset(50%);
+    overflow: hidden;
+    height: 1px;
+    width: 1px;
+  }
+  .shell .table-card:not(.detections) tbody tr {
+    display: grid;
+    gap: 13px 8px;
+    align-items: start;
+    padding: 15px;
+    border-top: 1px solid var(--border);
+  }
+  .shell .traffic-table tr {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .shell .asset-table tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .shell .table-card:not(.detections) td {
+    display: grid;
+    align-items: start;
+    gap: 3px;
+    justify-items: start;
+    padding: 0;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 12.5px;
+    line-height: 1.4;
+    border: none;
+  }
+  .shell .table-card:not(.detections) td::before {
+    content: attr(data-field);
+    font:
+      500 11px/1.3 Geist,
+      sans-serif;
+    color: var(--muted);
+  }
+  .shell .asset-table tr td[data-field='Details'] {
+    display: none;
+  }
+  .shell .asset-table .plain {
+    max-width: 100%;
+    width: 100%;
+  }
+  .shell .asset-table .asset-name {
+    min-width: 0;
+    gap: 5px;
+  }
+  .shell .table-card .pagination button {
+    min-height: 36px;
+    width: 36px;
+  }
+  .compact .table-card:not(.detections) tbody tr {
+    padding-block: 10px;
+    row-gap: 7px;
+  }
+}
+@media (max-width: 760px) {
+  .shell .top .tools .search {
+    width: 36px;
+    flex-basis: 36px;
+  }
+  .shell .input input {
+    font-size: 16px;
+  }
+  .shell .filters select {
+    min-height: 40px;
+  }
+  .shell .filters .input {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+  .shell .filters .btn {
+    min-height: 40px;
+  }
+  .shell .world {
+    grid-template-columns: minmax(0, 1fr) minmax(130px, 1fr);
+  }
+  .shell .rule-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shell .chartrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shell .rule-grid .card h2 {
+    font-size: 15px;
+  }
+  .shell .settings .rule {
+    flex-wrap: wrap;
+  }
+  .shell .recommendations strong {
+    flex-wrap: wrap;
+  }
+  .top .range select {
+    font-size: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .shell .overview-summary {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .shell .overview-summary .stat-box:nth-child(n) {
+    grid-column: span 2;
+    padding: 12px;
+    min-height: 101px;
+  }
+  .shell .overview-summary .stat-box:nth-last-child(-n + 2) {
+    grid-column: span 3;
+  }
+  .shell .overview .stat-label {
+    font-size: 12px;
+  }
+  .shell .delta {
+    font-size: 11px;
+  }
+  .shell .stat-box .stat-icon {
+    width: 31px;
+    right: 11px;
+  }
+  .shell .stat-icon svg {
+    width: 17px;
+  }
+  .shell .top .tools {
+    gap: 10px;
+  }
+  .shell .page-heading h1 {
+    font-size: 21px;
+  }
+  .shell .summary > div strong {
+    font-size: 21px;
+  }
+  .shell .settings .input {
+    min-width: 0;
+  }
+  .shell .dialog .input {
+    min-width: 0;
+  }
+  .shell .detections td:first-child {
+    white-space: normal;
+  }
+  .shell .modal .tags {
+    flex-wrap: wrap;
+  }
+  .shell .asset-bars .asset-name {
+    width: 46%;
+  }
+  .shell .asset-track {
+    height: 5px;
+  }
+  .shell .world svg {
+    max-width: 225px;
+  }
+}
+@media (max-width: 629px) {
+  .shell .overview-charts > .overview-panel {
+    height: 255px;
+  }
+  .shell .overview-charts .map-panel {
+    height: auto;
+  }
+  .shell .overview .map-space {
+    margin-block: 6px;
+    width: 91%;
+    max-width: 425px;
+  }
+  .shell .donut-wrap {
+    min-height: 0;
+  }
+  .shell .key-list button {
+    min-height: 24px;
+  }
+  .shell .key-list {
+    gap: 3px;
+  }
+  .shell .timeline-line button {
+    min-height: 50px;
+  }
+  .shell .timeline-line b {
+    font-size: 12.5px;
+  }
+  .shell .timeline-line small {
+    font-size: 11.5px;
+  }
+  .shell .timeline-line button:before,
+  .shell .timeline-line button:after {
+    height: 50%;
+  }
+  .shell .chart .plot {
+    margin-inline: 0;
+    padding: 0;
+  }
+  .shell .asset-bars .asset-name {
+    width: 48%;
+  }
+  .shell .overview-lower .recent,
+  .shell .overview-lower .top-assets {
+    height: 265px;
+  }
+  .shell .posture .posture-body {
+    padding-block: 8px 12px;
+  }
+  .shell .posture .posture-ring {
+    width: min(42%, 138px);
+  }
+  .shell .overview-lower .posture {
+    height: auto;
+    min-height: 204px;
+  }
+  .shell .asset-bars button,
+  .shell .asset-name,
+  .shell .latest-list b {
+    font-size: 13px;
+  }
+  .shell .timeline-line button > span {
+    width: 30px;
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 560px) {
+  .shell .sensor-short {
+    display: inline;
+  }
+  .shell .sensor-long {
+    display: none;
+  }
+  .shell .top .tools {
+    gap: 8px;
+  }
+  .shell .sensor-state {
+    font-size: 11px;
+  }
+  .shell .top .mini-brand {
+    font-size: 14px;
+  }
+  .shell .top .page-heading h1 {
+    padding-right: 130px;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+  }
+  .shell .top .range {
+    max-width: 127px;
+  }
+  .shell .top .range select {
+    max-width: 100%;
+    min-height: 32px;
+  }
+  .shell .tools .icon,
+  .shell .top .search,
+  .shell .top .menu {
+    width: 34px;
+    min-height: 34px;
+    flex-basis: 34px;
+  }
+  .shell .overview-summary .stat-box:nth-child(n) {
+    padding-inline: 10px;
+  }
+  .shell .overview .stat-label {
+    font-size: 11.5px;
+  }
+  .shell .stat-box .stat-icon {
+    right: 9px;
+    width: 26px;
+  }
+  .shell .delta {
+    font-size: 10px;
+  }
+  .shell .summary > div strong {
+    font-size: clamp(16px, 4.4vw, 22px);
+  }
+  .shell .asset-table tr,
+  .shell .traffic-table tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shell .switch button {
+    min-width: 34px;
+    height: 32px;
+  }
+  .shell .cardhead {
+    flex-wrap: wrap;
+  }
+  .shell .chart .cardhead {
+    flex-wrap: nowrap;
+  }
+  .shell .chart h2 {
+    font-size: 16px;
+  }
+  .shell .world {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shell .globe .world > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .shell .globe .world button {
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+  .shell .details .btn,
+  .shell .report .btn {
+    white-space: normal;
+  }
+  .shell .city-list button {
+    font-size: 12px;
+    padding: 9px 7px;
+    gap: 5px;
+  }
+  .shell .results button {
+    padding: 10px 7px;
+  }
+  .shell .summary > div {
+    padding: 13px 10px;
+  }
+  .shell .filters {
+    gap: 8px;
+  }
+  .shell .filters select {
+    min-width: 0;
+    flex: 1 1 auto;
+    padding-inline: 6px;
+  }
+  .shell .filters .btn {
+    padding: 0 9px;
+  }
+  .shell .settings .rule {
+    row-gap: 6px;
+  }
+  .shell .map-panel .map-legend {
+    gap: 10px;
+  }
+  .shell .page-heading p {
+    font-size: 12px;
+    margin-top: 4px;
+  }
+}
+@media (max-width: 440px) {
+  .shell .overview-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shell .overview-summary .stat-box:nth-child(n) {
+    grid-column: span 1;
+    padding: 12px;
+    min-height: 95px;
+  }
+  .shell .overview-summary .stat-box:last-child {
+    grid-column: span 2;
+    min-height: 67px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: center;
+    align-content: center;
+    padding-left: 56px;
+  }
+  .shell .overview-summary .stat-box:last-child .stat-icon {
+    left: 12px;
+    top: 50%;
+  }
+  .shell .stat-box:last-child strong {
+    grid-area: 1/2/3/3;
+    justify-self: end;
+  }
+  .shell .overview .stat-label {
+    font-size: 12.5px;
+  }
+  .shell .delta {
+    font-size: 11px;
+  }
+  .shell .stat-box .stat-icon {
+    width: 30px;
+    right: 10px;
+    top: 47%;
+  }
+  .shell .mode-picker span {
+    gap: 4px;
+    font-size: 12px;
+    min-height: 40px;
+  }
+  .shell .posture-copy button {
+    white-space: normal;
+  }
+  .shell .input,
+  .shell .filters select {
+    font-size: 13px;
+  }
+  .shell .settings form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .shell .settings form label {
+    min-width: 0;
+  }
+  .shell .asset-table .asset-name {
+    font-size: 12px;
+  }
+  .shell .asset-table .asset-name svg {
+    width: 14px;
+  }
+  .shell .overview .map-space {
+    min-height: 130px;
+  }
+  .shell .mode-picker {
+    gap: 2px;
+  }
+  .shell .top .mini-brand span {
+    font-size: 13px;
+  }
+  .shell .tools .search {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 380px) {
+  .shell .top .mini-brand span {
+    display: none;
+  }
+  .shell .top .mini-brand svg {
+    display: inline;
+  }
+  .shell .mode-picker span {
+    flex-direction: column;
+    gap: 2px;
+    min-height: 51px;
+  }
+  .shell .overview .stat-label {
+    font-size: 12px;
+  }
+  .shell .stat-box .stat-icon {
+    width: 26px;
+  }
+  .shell .delta {
+    font-size: 10.5px;
+  }
+  .shell .filters select {
+    font-size: 12px;
+  }
+  .shell .overview .map-legend {
+    gap: 8px;
+  }
+  .shell .overview .map-legend button {
+    font-size: 10px;
+  }
+  .shell .key-list button {
+    font-size: 10.5px;
+  }
+  .shell .modal .city-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shell .report .summary div {
+    padding-inline: 9px;
+  }
+  .shell .timeline-line b {
+    font-size: 12px;
+  }
+  .shell .timeline-line button {
+    gap: 7px;
+  }
+  .shell .tools .sensor-state {
+    font-size: 10px;
+  }
+  .shell .chart .live {
+    display: none;
+  }
+  .shell .settings .btn {
+    padding-inline: 8px;
+  }
+  .shell .map-panel .panel-head h2 {
+    font-size: 13.5px;
+  }
+}
+@media (max-width: 335px) {
+  .shell .top .tools {
+    gap: 6px;
+  }
+  .shell .top .mini-brand {
+    display: flex;
+  }
+  .shell .overview-summary .stat-box:nth-child(n) {
+    padding-left: 10px;
+    padding-right: 9px;
+  }
+  .shell .overview-summary .stat-box:last-child {
+    padding-left: 49px;
+  }
+  .shell .asset-table .asset-name svg {
+    display: none;
+  }
+  .shell .stat-box .stat-icon {
+    right: 6px;
+  }
+  .shell .map-legend > span {
+    font-size: 9px;
+  }
+  .shell .top .page-heading h1 {
+    font-size: 19px;
+  }
+  .shell .globe .world > div {
+    grid-template-columns: 1fr;
+  }
+  .shell .filters .btn {
+    flex-basis: 100%;
+  }
+}
+@media (pointer: coarse) {
+  .shell .menu,
+  .shell .tools button.icon,
+  .shell .tools .search {
+    min-height: 38px;
+  }
+  .shell .top {
+    grid-auto-rows: minmax(38px, auto);
+  }
+  .shell nav button {
+    min-height: 46px;
+  }
+  .shell .settings input[type='checkbox'] {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .brandbar {
+    min-height: 56px;
+  }
+  .shell nav {
+    padding-block: 4px;
+  }
+  .shell nav button {
+    height: 39px;
+    margin-bottom: 4px;
+  }
+  .shell .bottom {
+    padding-block: 8px;
+  }
+  .shell .top {
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+  .shell dialog {
+    max-height: calc(100dvh - 22px);
+  }
+  .source-list {
+    max-height: 44dvh;
+  }
+}
+
+@media (min-width: 961px) {
+  .shell .top {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-rows: auto;
+    align-content: center;
+    min-height: clamp(68px, 8.4vh, 96px);
+    padding-top: max(6px, env(safe-area-inset-top));
+    gap: clamp(10px, 1vw, 20px);
+  }
+  .shell .top .page-heading {
+    grid-area: 1/1;
+  }
+  .shell .top .tools {
+    grid-area: 1/3;
+  }
+  .shell .top .range {
+    grid-area: 1/2;
+    border-radius: 4px;
+    min-height: 34px;
+  }
+  .shell .top .range select {
+    min-height: 32px;
+    font-size: 12px;
+  }
+  .shell .page-heading p {
+    margin-top: 3px;
+    font-size: clamp(12px, 0.85vw, 15px);
+  }
+  .shell .brandbar {
+    min-height: clamp(68px, 8.4vh, 96px);
+  }
+  .shell .overview .stat-icon {
+    width: auto;
+    right: var(--panel-pad);
+    top: 50%;
+  }
+  .shell .stat-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (min-width: 1920px) {
+  .shell .top .range select {
+    min-height: 40px;
+    font-size: var(--label);
+  }
+  .shell .stat-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  .shell .recent-icon {
+    width: 23px;
+  }
+  .shell nav small {
+    font-size: 13px;
+  }
+}
+@media (max-width: 629px) {
+  .shell .timeline-line button {
+    justify-content: flex-start;
+  }
+}
+@media (max-height: 575px) {
+  .shell nav small {
+    display: none;
+  }
+}
+
+@media (min-width: 961px) and (max-width: 1199px) {
+  .shell .timeline-line b {
+    padding-inline: 2px;
+    font-size: 10.5px;
+  }
+  .shell .latest-list button {
+    gap: 6px;
+  }
+  .shell .recent-icon {
+    width: 15px;
+  }
+  .shell .recent-body small {
+    font-size: 9.5px;
+  }
+}
+@media (min-width: 630px) {
+  .shell .timeline-line {
+    padding-top: clamp(3px, 0.8vh, 14px);
+  }
+}

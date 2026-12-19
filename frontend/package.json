@@ -1,0 +1,26 @@
+{
+  "name": "guardiannode-console",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "5.2.9",
+    "@types/d3-geo": "3.1.0",
+    "d3-geo": "3.1.1",
+    "lucide-react": "0.575.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "react-is": "19.2.6",
+    "recharts": "3.8.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.8.3",
+    "vite": "7.3.1"
+  }
+}
