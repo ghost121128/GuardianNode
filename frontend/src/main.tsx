@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity,
+  ArrowLeft,
   ArrowRight,
   Bell,
   CalendarDays,
@@ -50,6 +51,7 @@ const pages = [
   ['threat-feed', 'Alerts', Bell, 'Alerts', 'Review detection evidence and triage open alerts'],
   ['assets', 'Assets', MonitorPlay, 'Assets', 'Local addresses seen in retained traffic and alerts'],
   ['monitor', 'Live Monitor', Activity, 'Live Monitor', 'IP traffic grouped into five-second windows'],
+  ['command-chat', 'Command chat', SquareTerminal, 'Command chat', ''],
   [
     'rules',
     'Detection Rules',
@@ -61,7 +63,6 @@ const pages = [
   ['settings', 'Settings', Settings2, 'Settings', 'Manage display preferences and inspect your sensor'],
 ] as const
 const titles = {
-  command: 'Command chat',
   search: 'Search threats',
   notifications: 'Open critical alerts',
   detail: 'Alert details',
@@ -159,6 +160,11 @@ function Console({
     [open, setOpen] = useState(false)
   const [collapsed, collapse] = useState(false)
   const [minutes, range] = useState(60)
+  const inChat = page === 'command-chat'
+  const previousPage = useRef<Page>('dashboard')
+  useEffect(() => {
+    if (!inChat) previousPage.current = page
+  }, [inChat, page])
   const commandButton = useRef<HTMLButtonElement>(null)
   const navButton = useRef<HTMLButtonElement>(null)
   const closeNav = useRef<HTMLButtonElement>(null)
@@ -201,17 +207,18 @@ function Console({
           : data.mode === 'pcap'
             ? 'Saved capture'
             : 'Live sensor'
-  function openCommand() {
-    setOpen(false)
-    show('command')
+  function toggleCommand() {
+    go(inChat ? previousPage.current : 'command-chat')
   }
   function go(next: Page) {
     location.hash = next
     pageTo(next)
     setOpen(false)
     show(null)
-    setFilter({})
-    interval(0)
+    if (next !== 'command-chat' && !(inChat && next === previousPage.current)) {
+      setFilter({})
+      interval(0)
+    }
     window.scrollTo({ top: 0 })
   }
   function feed(filters: Filters = {}, ts = 0) {
@@ -231,14 +238,14 @@ function Console({
     function onKey(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key === '/') {
         e.preventDefault()
-        setOpen(false)
-        show(prev => prev === 'command' ? null : 'command')
+        toggleCommand()
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         startSearch()
       }
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !e.isComposing) {
+        if (inChat && !open && !overlay) toggleCommand()
         setOpen(false)
         show(null)
       }
@@ -254,7 +261,7 @@ function Console({
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('hashchange', hash)
     }
-  }, [])
+  }, [inChat, open, overlay])
   useEffect(() => {
     if (overlay) {
       dialog.current?.showModal()
@@ -331,10 +338,6 @@ function Console({
           ))}
         </nav>
         <div className="bottom">
-          <button className="help-button" title="Command chat" aria-label="Command chat" onClick={openCommand}>
-            <SquareTerminal size={17} />
-            <span>Command chat</span>
-          </button>
           <button
             className="help-button"
             aria-label="Quick guide"
@@ -355,7 +358,7 @@ function Console({
           )}
         </div>
       </aside>
-      <main inert={open}>
+      <main inert={open} className={inChat ? 'chat-page' : undefined}>
         <div className="workspace">
           <header className="top">
             <button
@@ -378,7 +381,7 @@ function Console({
             </button>
             <div className="page-heading">
               <h1>{active[3]}</h1>
-              <p>{subtitle}</p>
+              <p>{inChat ? 'QuellHawk Enterprise · ' + source : subtitle}</p>
             </div>
             <div className="tools">
               <button className="search" onClick={startSearch} aria-label="Search threats and IPs">
@@ -391,13 +394,13 @@ function Console({
               <button
                 ref={commandButton}
                 className="command-opener"
-                aria-label="Open command chat"
+                aria-label={inChat ? 'Back to previous page' : 'Open command chat'}
                 aria-keyshortcuts="Control+/ Meta+/"
-                title="Command chat (Ctrl+/ or ⌘/)"
-                onClick={openCommand}
+                title={inChat ? 'Back to previous page (Esc)' : 'Command chat (Ctrl+/ or ⌘/)'}
+                onClick={toggleCommand}
               >
-                <SquareTerminal size={17} />
-                <span>Command chat</span>
+                {inChat ? <ArrowLeft size={17} /> : <SquareTerminal size={17} />}
+                <span>{inChat ? 'Back' : 'Command chat'}</span>
               </button>
               <button
                 className={'sensor-state ' + (online ? 'online' : '')}
@@ -483,6 +486,26 @@ function Console({
             </div>
           )}
 
+          <CommandChat
+            active={inChat}
+            source={source}
+            data={data}
+            stats={stats}
+            minutes={minutes}
+            prefs={prefs}
+            navigate={go}
+            view={(filters, next) => {
+              range(next)
+              feed(filters)
+            }}
+            detail={(alert, next) => {
+              if (minutes !== next) interval(0)
+              range(next)
+              pick(alert)
+            }}
+            theme={(theme) => update({ ...prefs, theme })}
+            review={review}
+          />
           {page === 'dashboard' && (
             <Overview
               {...common}
@@ -530,35 +553,14 @@ function Console({
       </main>
       <dialog
         ref={dialog}
-        className={overlay === 'command' ? 'command-dialog' : overlay === 'map' ? 'map-dialog' : ''}
+        className={overlay === 'map' ? 'map-dialog' : ''}
         aria-label={overlay ? titles[overlay] : 'Panel'}
         onCancel={() => show(null)}
         onClick={(e) => {
           if (e.target === dialog.current) show(null)
         }}
       >
-        <CommandChat
-          active={overlay === 'command'}
-          source={source}
-          data={data}
-          stats={stats}
-          minutes={minutes}
-          prefs={prefs}
-          onClose={() => show(null)}
-          navigate={go}
-          view={(filters, next) => {
-            range(next)
-            feed(filters)
-          }}
-          detail={(alert, next) => {
-            if (minutes !== next) interval(0)
-            range(next)
-            pick(alert)
-          }}
-          theme={(theme) => update({ ...prefs, theme })}
-          review={review}
-        />
-        {overlay !== 'command' && <div className="modal">
+        <div className="modal">
           <div className="modalhead">
             <h2>{overlay && titles[overlay]}</h2>
             <button className="icon" aria-label="Close" onClick={() => show(null)}>
@@ -623,7 +625,7 @@ function Console({
               )}
             </>
           )}
-        </div>}
+        </div>
       </dialog>
     </div>
   )

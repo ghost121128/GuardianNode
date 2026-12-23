@@ -15,29 +15,28 @@
   white-space: nowrap;
 }
 .shell .tools .command-opener:hover { background: var(--action-hover) }
-.shell dialog.command-dialog {
-  width: min(658px, calc(100vw - 28px));
-  max-height: calc(100dvh - 24px);
-  border-radius: 11px;
-  border-color: var(--field-edge);
-  overflow: hidden;
-  box-shadow: 0 22px 72px #0005;
-}
-.shell .command-dialog::backdrop {
-  background: var(--overlay);
-  backdrop-filter: blur(2px);
-}
-body:has(.command-dialog[open]) { overflow: hidden }
-.cc {
-  --cc-pad: 24px;
-  --cc-font: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+.shell .chat-page { min-height: 0 }
+.shell .chat-page .workspace {
   display: flex;
   flex-direction: column;
-  height: min(542px, 100dvh - 26px);
+  height: 100vh;
+  height: 100dvh;
+}
+.chat-page .top, .chat-page .notice { flex: none }
+.cc {
+  --cc-pad: clamp(22px, 4vw, 64px);
+  --cc-width: 960px;
+  --cc-font: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  flex: 1;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
   font-size: 14px;
   line-height: 1.45;
   color: var(--ink);
   background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
 }
 .cc code, .cc time {
   font: 13px/1.5 var(--cc-font);
@@ -48,25 +47,12 @@ body:has(.command-dialog[open]) { overflow: hidden }
 .cc svg { flex-shrink: 0 }
 .cc button { font: inherit; text-align: left }
 .cc button:focus-visible { outline: 2px solid var(--action); outline-offset: -2px }
-.cc-head, .cc-window, .cc-summary, .cc-levels, .cc-levels button,
+.cc-summary, .cc-levels, .cc-levels button,
 .cc-label, .cc-label button, .cc-suggestions button, .cc-prompt, .cc-link,
 .cc-confirm, .cc-line, .cc-line button, .cc-foot, .cc-foot span {
   display: flex;
   align-items: center;
 }
-.cc-head {
-  gap: 10px;
-  flex-shrink: 0;
-  border-bottom: 1px solid var(--border);
-  padding: 16px calc(var(--cc-pad) - 7px) 16px var(--cc-pad);
-}
-.cc .cc-logo { color: var(--action); margin-right: 2px }
-.cc-head > div { margin-right: auto }
-.shell .cc h2 { font-size: 17px; letter-spacing: -.02em; line-height: 1.35; font-weight: 620 }
-.cc-head small { display: block; margin-top: 1px }
-.cc-window { margin-right: 5px; gap: 6px; color: var(--ink-quiet); font-size: 12px }
-.cc .icon { width: 32px; height: 32px; display: grid; place-items: center; flex-shrink: 0 }
-.cc .icon:hover { background: var(--field-hover); color: var(--ink) }
 .cc-log {
   flex: 1;
   min-height: 0;
@@ -74,11 +60,19 @@ body:has(.command-dialog[open]) { overflow: hidden }
   overscroll-behavior: contain;
   scrollbar-width: thin;
   position: relative;
+  display: flex;
+  flex-direction: column;
   padding: 0 var(--cc-pad);
 }
-.cc-welcome { padding: 19px 0 10px }
+.cc-log > *, .cc-compose {
+  flex: none;
+  width: 100%;
+  max-width: var(--cc-width);
+  margin-inline: auto;
+}
+.cc-welcome { margin-block: auto; padding-block: clamp(20px, 4vh, 54px) }
 .cc-summary { flex-wrap: wrap; gap: 3px 12px; align-items: baseline; justify-content: space-between }
-.cc-summary strong { font-size: 24px; font-variant-numeric: tabular-nums; letter-spacing: -.035em }
+.cc-summary strong { font-size: clamp(24px, 2vw, 32px); font-variant-numeric: tabular-nums; letter-spacing: -.035em }
 .cc-bar {
   display: flex;
   gap: 3px;
@@ -102,7 +96,7 @@ body:has(.command-dialog[open]) { overflow: hidden }
 .cc-levels button:hover { text-decoration: underline; text-underline-offset: 4px }
 .cc-levels i, .cc-alerts i { width: 7px; height: 7px; border-radius: 50%; margin-right: 2px }
 .cc-levels strong { color: var(--ink) }
-.cc-label { justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 570; margin: 19px 0 4px }
+.cc-label { justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 570; margin: clamp(20px, 4vh, 48px) 0 6px }
 .cc-label button, .cc .cc-link {
   color: var(--action);
   font-size: 13px;
@@ -123,6 +117,8 @@ body:has(.command-dialog[open]) { overflow: hidden }
   font-size: 13px;
 }
 .cc-suggestions button:hover, .cc-alerts button:hover, .cc-sources button:hover { background: var(--item-hover); color: var(--ink) }
+.cc-welcome .cc-suggestions button { min-height: clamp(48px, 6vh, 68px); font-size: 14px }
+.cc-welcome .cc-suggestions button + button { border-top: 1px solid var(--border) }
 .cc-suggestions code { font-size: 12px; color: var(--action); margin-left: auto; white-space: nowrap }
 .cc-suggestions svg, .cc-alerts svg, .cc-sources svg { color: var(--icon) }
 .cc-log article { padding: 19px 0; overflow-wrap: anywhere }
@@ -153,13 +149,16 @@ body:has(.command-dialog[open]) { overflow: hidden }
 }
 .cc-confirm button:first-child { background: var(--action-tint); color: var(--action); border-color: var(--action-edge) }
 .cc-confirm button:hover { background: var(--field-hover) }
-.cc-compose { flex-shrink: 0; padding: 13px var(--cc-pad) 8px; border-top: 1px solid var(--border) }
+.cc-compose {
+  width: calc(100% - 2 * var(--cc-pad));
+  padding: 15px 0 9px;
+}
 .cc-line {
   background: var(--canvas);
   border: 1px solid var(--field-edge);
   border-radius: 7px;
   color: var(--action);
-  padding: 7px 8px 7px 12px;
+  padding: 10px 10px 10px 14px;
   gap: 8px;
 }
 .cc-line:focus-within { border-color: var(--action); box-shadow: 0 0 0 2px var(--action-tint) }
@@ -186,12 +185,21 @@ body:has(.command-dialog[open]) { overflow: hidden }
 .cc-foot { gap: 15px; min-height: 31px; color: var(--ink-quiet); font-size: 11.5px; margin-top: 3px }
 .cc-foot button { margin-right: auto; color: var(--action); font: 12px var(--cc-font); min-height: 30px }
 .cc-foot span { gap: 5px }
+.cc-foot .cc-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-secondary);
+  margin: 0 0 0 auto;
+  font: inherit;
+}
 @media (max-width: 660px) {
-  .cc { --cc-pad: 16px; height: min(604px, 100dvh - 26px) }
-  .cc-head { padding-block: 13px; gap: 7px }
-  .cc-window { display: none }
+  .cc { --cc-pad: 16px }
+  .cc-welcome { padding-block: 18px }
+  .cc-welcome .cc-suggestions button { min-height: 54px; font-size: 13px }
+  .cc-label { margin-top: 14px }
   .cc-summary strong { font-size: 21px }
-  .cc-head small, .cc-summary small { font-size: 11px }
+  .cc-summary small { font-size: 11px }
   .cc-suggestions button {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -213,7 +221,6 @@ body:has(.command-dialog[open]) { overflow: hidden }
   .cc-foot span { display: none }
   .cc-foot { margin: 0; min-height: 26px }
   .cc-compose { padding-block: 10px 3px }
-  .cc .icon { width: 36px; height: 36px }
   .shell .tools .command-opener { min-height: 36px }
 }
 @media (max-width: 490px) {
@@ -223,20 +230,23 @@ body:has(.command-dialog[open]) { overflow: hidden }
 }
 @media (max-width: 370px) {
   .cc { --cc-pad: 12px }
-  .cc-head .cc-logo, .cc-alerts time { display: none }
+  .cc-alerts time { display: none }
   .cc-alerts button { grid-template-columns: auto 1fr auto }
   .cc-levels { column-gap: 8px }
   .cc-sources button { grid-template-columns: 112px 1fr 28px auto }
   .cc-line input::placeholder { font-size: 12px }
+  .cc-summary small { font-size: 10.5px }
+  .cc-levels { justify-content: space-between; column-gap: 4px }
 }
 @media (max-height: 540px) {
-  .cc-head { padding-block: 6px }
-  .cc-head small, .cc-foot { display: none }
+  .shell .chat-page .workspace { gap: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom)) }
+  .chat-page .page-heading p, .cc-foot span { display: none }
+  .cc-foot { min-height: 0; margin-top: 0 }
+  .cc-foot button { min-height: 24px }
   .cc-compose { padding-block: 8px }
   .cc-log article, .cc-welcome { padding-block: 12px }
 }
 
-.cc-warning { padding: 6px var(--cc-pad); color: var(--high) }
 @media (max-width: 1410px) {
   .shell .tools .command-opener { width: 36px; padding: 0 }
   .shell .tools .command-opener span { display: none }

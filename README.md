@@ -16,7 +16,7 @@ Sign in with the latest **one-time sign-in code** from that terminal. The servic
 
 ### Command chat
 
-Use the terminal button in the header or sidebar, **⌘ /** on macOS or **Ctrl /** on Windows and Linux. Search still uses **⌘ K** or **Ctrl K**. Enter runs the request. Up and Down recall recent requests. Escape closes the dialog.
+Select **Command chat** in the sidebar or use the terminal button in the header. The full page has a bookmarkable `#command-chat` address. Press **⌘ /** on macOS or **Ctrl /** on Windows and Linux to switch between chat and your previous page. Enter runs the request. Up and Down recall recent requests. Escape closes an open dialog or returns you to your previous page.
 
 | Ask in plain language | Command |
 | --- | --- |
@@ -30,7 +30,7 @@ Use the terminal button in the header or sidebar, **⌘ /** on macOS or **Ctrl /
 | Open reports | `/open reports` |
 | What can I do? | `/help` |
 
-Read results follow the rolling 5, 15, 30 or 60 minute window. Select a result to open the corresponding view. Review proposals hold the exact alert ID and revision even if new events arrive. Check the target, enter a reason and confirm before saving. A new request or closing the panel cancels a pending change. The most recent 40 commands stay in memory. Use `/clear` to clear them. The parser supports defined app requests and has no shell or external model connection.
+Read results follow the rolling 5, 15, 30 or 60 minute window. Select a result to open the corresponding view. Review proposals hold the exact alert ID and revision even if new events arrive. Check the target, enter a reason and confirm before saving. A new request or leaving the chat page cancels a pending change. The most recent 40 commands stay in memory. Use `/clear` to clear them. The parser supports defined app requests and has no shell or external model connection.
 
 
 For the separate **QuellHawk Preview.html**, open the file in a browser. It includes a fixed sample dataset. Filters, charts, review actions and downloads work locally. Refreshing the preview resets review changes.

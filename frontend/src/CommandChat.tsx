@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUp, ChevronRight, Clock3, CornerDownLeft, SquareTerminal, Trash2, X } from 'lucide-react'
+import { ArrowRight, ArrowUp, ChevronRight, CornerDownLeft, Trash2 } from 'lucide-react'
 import { examples, pendingReviewValid, runCommand } from './commands'
 import type { Destination, Result } from './commands'
 import { offline } from './data'
@@ -13,7 +13,6 @@ type Props = {
   stats: Stats
   minutes: number
   prefs: Preferences
-  onClose: () => void
   navigate: (page: Destination) => void
   view: (filters: Filters, minutes: number) => void
   detail: (alert: Alert, minutes: number) => void
@@ -44,7 +43,7 @@ function Breakdown({ totals, minutes, view }: {
   )
 }
 
-export function CommandChat({ active, source, data, stats, minutes, prefs, onClose, navigate,
+export function CommandChat({ active, source, data, stats, minutes, prefs, navigate,
   view, detail, theme, review }: Props) {
   const [history, setHistory] = useState<Entry[]>([])
   const [draft, setDraft] = useState('')
@@ -73,7 +72,7 @@ export function CommandChat({ active, source, data, stats, minutes, prefs, onClo
       setDraft('')
       setRecall(-1)
       lastDraft.current = ''
-    } else input.current?.focus()
+    } else if (matchMedia('(pointer: fine)').matches) input.current?.focus({ preventScroll: true })
   }, [active])
   // Keep reads synchronized with the rolling dashboard window. Never retarget a proposal.
   useEffect(() => {
@@ -86,10 +85,13 @@ export function CommandChat({ active, source, data, stats, minutes, prefs, onClo
   }, [data, active])
   useEffect(() => {
     const box = log.current
-    if (box && active) {
-      const latest = box.lastElementChild as HTMLElement | null
-      box.scrollTop = latest && latest.clientHeight > box.clientHeight ? latest.offsetTop : box.scrollHeight
+    if (!box || !active) return
+    if (!last) {
+      box.scrollTop = 0
+      return
     }
+    const latest = box.lastElementChild as HTMLElement | null
+    box.scrollTop = latest && latest.clientHeight > box.clientHeight ? latest.offsetTop : box.scrollHeight
   }, [active, last?.id, last?.outcome])
   if (!active) return null
 
@@ -236,16 +238,7 @@ export function CommandChat({ active, source, data, stats, minutes, prefs, onClo
   }
 
   return (
-    <section className="cc" aria-label="QuellHawk Enterprise">
-      <div className="cc-head">
-        <SquareTerminal className="cc-logo" size={23} />
-        <div><h2>Command chat</h2><small>Enterprise · {source}</small></div>
-        <span className="cc-window"><Clock3 size={13} /> {rangeText(minutes)}</span>
-        {history.length > 0 && <button className="icon" title="Clear chat" aria-label="Clear chat"
-          onClick={() => submit('/clear')}><Trash2 size={16} /></button>}
-        <button className="icon" aria-label="Close command chat" onClick={onClose}><X size={19} /></button>
-      </div>
-      {data.capped && <small className="cc-warning">Limited to the latest 2,000 alerts.</small>}
+    <section className="cc" aria-label="Command chat">
       <div ref={log} className="cc-log" role="log" aria-label="Command history" aria-relevant="additions text">
         {!history.length ?
           <div className="cc-welcome">
@@ -288,7 +281,12 @@ export function CommandChat({ active, source, data, stats, minutes, prefs, onClo
           <button type="button" onClick={() => submit('/help')}>/help</button>
           <span>{last?.result.kind === 'review' && !last.outcome ? 'Confirm or cancel above' : '↑ ↓ History'}</span>
           <span><CornerDownLeft size={12} /> Run</span>
-          <span>Esc Close</span>
+          <span>Esc Back</span>
+          {history.length > 0 && (
+            <button type="button" className="cc-clear" disabled={busy} onClick={() => submit('/clear')}>
+              <Trash2 size={14} /> Clear chat
+            </button>
+          )}
         </div>
       </form>
     </section>

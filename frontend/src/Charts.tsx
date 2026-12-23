@@ -31,12 +31,17 @@ import type { Filters, Insight, Stats } from './types'
 const artwork = document.querySelector<HTMLLinkElement>('#quellhawk-artwork')!.href
 
 export function Logo({ full = false }: { full?: boolean }) {
-  if (full) return <img className="brand-lockup" src={artwork} alt="QuellHawk" width={108} height={108} />
-  // Frame just the lock above the wordmark without altering the supplied artwork.
+  // Keep the icon and wordmark aligned while letting dark mode brighten the lettering.
+  const image = <image href={artwork} width="1254" height="1254" />
+  if (full) return (
+    <svg className="brand-lockup" viewBox="0 0 1254 1254" width="120" height="120" role="img" aria-label="QuellHawk">
+      <svg className="brand-mark" height="960" overflow="hidden">{image}</svg>
+      <svg className="brand-wordmark" y="960" height="294" viewBox="0 960 1254 294" overflow="hidden">{image}</svg>
+    </svg>
+  )
   return (
-    <svg width="32" height="32" viewBox="150 26 952 952" fill="none" aria-hidden="true"
-      style={{ borderRadius: '22%', background: 'white' }}>
-      <image href={artwork} width="1254" height="1254" />
+    <svg className="brand-mark" width="32" height="32" viewBox="174 53 904 904" overflow="hidden" aria-hidden="true">
+      {image}
     </svg>
   )
 }
