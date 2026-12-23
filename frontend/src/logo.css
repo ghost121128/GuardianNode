@@ -1,0 +1,58 @@
+.qh-logo { display: block; flex: none; --qh-time: 1.25s }
+.qh-full { --qh-time: 2.25s }
+.qh-logo .qh-pulse, .qh-logo .qh-lid, .qh-logo .qh-scan, .qh-logo .qh-glint { opacity: 0 }
+:root[data-theme='dark'] .qh-mark {
+  filter: drop-shadow(0 0 5px #b9dcff) drop-shadow(0 0 2px #b9dcff);
+}
+:root[data-theme='dark'] .qh-type { filter: brightness(0) invert(1) }
+
+/* The unanimated state is the final mark. Navigation can replay it without timers. */
+@media (prefers-reduced-motion: no-preference) {
+  .qh-play .qh-body { animation: qh-seat var(--qh-time) both; transform-origin: 625px 643px }
+  .qh-play .qh-shackle { animation: qh-lock var(--qh-time) both }
+  .qh-play .qh-upper { animation: qh-open var(--qh-time) both; --qh-lift: -282px }
+  .qh-play .qh-lower { animation: qh-open var(--qh-time) both; --qh-lift: 320px }
+  .qh-play .qh-scan { animation: qh-scan var(--qh-time) both; transform-origin: 625px 603px }
+  .qh-play .qh-glint { animation: qh-glint var(--qh-time) both; transform-origin: 662px 594px }
+  .qh-play .qh-pulse { animation: qh-pulse var(--qh-time) ease-out both; transform-origin: 625px 643px }
+  .qh-play .qh-type { animation: qh-title var(--qh-time) both }
+}
+@keyframes qh-seat {
+  0% { opacity: 0; transform: scale(.65) }
+  17% { opacity: 1; transform: scale(1.035) }
+  26%, 40% { transform: scale(1) }
+  44% { transform: translateY(10px) scale(1.012, .976) }
+  53%, 100% { opacity: 1; transform: none }
+}
+@keyframes qh-lock {
+  0%, 8% { opacity: 0; transform: translateY(122px) }
+  23% { opacity: 1; transform: translateY(-50px) }
+  32% { transform: translateY(-42px); animation-timing-function: ease-in }
+  42% { transform: translateY(10px) }
+  48% { transform: translateY(-5px) }
+  54%, 100% { opacity: 1; transform: none }
+}
+@keyframes qh-open {
+  0%, 27% { opacity: 1; transform: none }
+  49% { opacity: 1; transform: translateY(var(--qh-lift)) }
+  50%, 100% { opacity: 0; transform: translateY(var(--qh-lift)) }
+}
+@keyframes qh-scan {
+  0%, 14% { opacity: 0; transform: scaleX(0) }
+  26% { opacity: 1; transform: scaleX(.95) }
+  34%, 100% { opacity: 0; transform: scaleX(1) }
+}
+@keyframes qh-pulse {
+  0%, 41% { opacity: 0; transform: scale(.92) }
+  44% { opacity: .85; transform: scale(1.04) }
+  72%, 100% { opacity: 0; transform: scale(1.49) }
+}
+@keyframes qh-glint {
+  0%, 44% { opacity: 0; transform: scale(0) rotate(-24deg) }
+  54% { opacity: 1; transform: scale(1.12) rotate(0) }
+  73%, 100% { opacity: 0; transform: scale(.1) rotate(30deg) }
+}
+@keyframes qh-title {
+  0%, 39% { opacity: 0; transform: translateY(68px) }
+  68%, 100% { opacity: 1; transform: none }
+}

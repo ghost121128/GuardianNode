@@ -22,11 +22,6 @@
   font-weight: 620;
 }
 .gn-name { justify-content: center }
-.brand-lockup { display: block }
-:root[data-theme='dark'] .brand-mark {
-  filter: drop-shadow(0 0 .6px #b9dcff) drop-shadow(0 0 .4px #b9dcff);
-}
-:root[data-theme='dark'] .brand-wordmark { filter: brightness(0) invert(1) }
 .gn-access small {
   color: var(--ink-quiet);
   font-size: 12px;

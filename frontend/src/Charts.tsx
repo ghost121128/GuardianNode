@@ -27,25 +27,6 @@ import land from './land.json'
 import { clock } from './types'
 import type { Filters, Insight, Stats } from './types'
 
-// Use the same artwork in the app and in the self-contained HTML export.
-const artwork = document.querySelector<HTMLLinkElement>('#quellhawk-artwork')!.href
-
-export function Logo({ full = false }: { full?: boolean }) {
-  // Keep the icon and wordmark aligned while letting dark mode brighten the lettering.
-  const image = <image href={artwork} width="1254" height="1254" />
-  if (full) return (
-    <svg className="brand-lockup" viewBox="0 0 1254 1254" width="120" height="120" role="img" aria-label="QuellHawk">
-      <svg className="brand-mark" height="960" overflow="hidden">{image}</svg>
-      <svg className="brand-wordmark" y="960" height="294" viewBox="0 960 1254 294" overflow="hidden">{image}</svg>
-    </svg>
-  )
-  return (
-    <svg className="brand-mark" width="32" height="32" viewBox="174 53 904 904" overflow="hidden" aria-hidden="true">
-      {image}
-    </svg>
-  )
-}
-
 export function Chart({
   stats,
   minutes,

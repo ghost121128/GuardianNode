@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowRight } from 'lucide-react'
-import { Logo } from './Charts'
+import { Logo } from './Logo'
 import { offline } from './data'
 import './session.css'
 
@@ -88,7 +88,7 @@ export function Session({ children }: { children: (actions: Actions) => ReactNod
   return (
     <main className="gn-access">
       <form onSubmit={event => { event.preventDefault(); signIn() }}>
-        <div className="gn-name"><Logo full /></div>
+        <div className="gn-name"><Logo full animate /></div>
         <h1>Sign in to QuellHawk</h1>
         <p>Copy the latest one-time code from the terminal where you started QuellHawk.</p>
         <label>

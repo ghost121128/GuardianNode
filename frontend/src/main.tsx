@@ -25,7 +25,8 @@ import {
 } from 'lucide-react'
 import { windowData, locations } from '../../shared/metrics'
 import { useData, offline } from './data'
-import { Chart, Globe, Insights, Logo, Ranking } from './Charts'
+import { Chart, Globe, Insights, Ranking } from './Charts'
+import { Logo } from './Logo'
 import { Detail, Feed, Monitor, Pill, Reports, Settings } from './Pages'
 import { clock, matches } from './types'
 import type { Alert, Filters, Preferences, Snapshot, Stats, Status } from './types'
@@ -293,7 +294,7 @@ function Console({
       <aside id="navigation" className={open ? 'open' : ''}>
         <div className="brandbar">
           <button className="brand" onClick={() => go('dashboard')} aria-label="QuellHawk overview">
-            <Logo />
+            <Logo animate={page === 'dashboard'} />
             <span>QuellHawk</span>
           </button>
           <button
@@ -376,7 +377,7 @@ function Console({
               aria-label="QuellHawk home"
               onClick={() => go('dashboard')}
             >
-              <Logo />
+              <Logo animate={page === 'dashboard'} />
               <span>QuellHawk</span>
             </button>
             <div className="page-heading">
