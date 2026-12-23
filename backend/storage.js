@@ -29,9 +29,26 @@ export async function openStore(uri, folder = 'data') {
             { ordered: true }
           ),
         reviews: async (ns) =>
-          new Map((await reviews.find({ ns }).toArray()).map((r) => [r._id, r.status])),
-        review: (ns, id, status) =>
-          reviews.updateOne({ _id: id }, { $set: { ns, status, saved: new Date() } }, { upsert: true }),
+          new Map((await reviews.find({ ns }, { projection: { status: 1, revision: 1 } }).toArray())
+            .map((r) => [r._id, { status: r.status, revision: r.revision ?? 0 }])),
+        async review(ns, id, event) {
+          const saved = new Date()
+          const revision = event.revision === 1 ? { $exists: false } : event.revision - 1
+          try {
+            const result = await reviews.updateOne(
+              { _id: id, ns, revision },
+              {
+                $set: { status: event.to, revision: event.revision, saved },
+                $push: { history: { ...event, saved } },
+              },
+              { upsert: event.revision === 1 }
+            )
+            return Boolean(result.matchedCount || result.upsertedCount)
+          } catch (error) {
+            if (error.code === 11000) return false
+            throw error
+          }
+        },
         close: () => client.close(),
       }
     } catch (err) {
@@ -46,14 +63,23 @@ export async function openStore(uri, folder = 'data') {
     PRAGMA journal_mode = WAL;
     CREATE TABLE IF NOT EXISTS logs (id TEXT PRIMARY KEY, body TEXT, saved INTEGER);
     CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, ns TEXT, status TEXT, saved INTEGER);
+    CREATE TABLE IF NOT EXISTS review_events (
+      id TEXT, revision INTEGER, actor TEXT, reason TEXT, prior TEXT, status TEXT, saved INTEGER,
+      PRIMARY KEY (id, revision)
+    );
   `)
   const put = db.prepare('INSERT OR REPLACE INTO logs VALUES (?, ?, unixepoch())')
   const set = db.prepare('INSERT OR REPLACE INTO reviews VALUES (?, ?, ?, unixepoch())')
-  const get = db.prepare('SELECT * FROM reviews WHERE ns = ?')
+  const get = db.prepare(`
+    SELECT id, status,
+      (SELECT MAX(revision) FROM review_events e WHERE e.id = reviews.id) AS revision
+    FROM reviews WHERE ns = ?`)
+  const record = db.prepare('INSERT OR IGNORE INTO review_events VALUES (?, ?, ?, ?, ?, ?, unixepoch())')
   const sweep = () =>
     db.exec(`
     DELETE FROM logs WHERE saved <= unixepoch() - 86400;
-    DELETE FROM reviews WHERE saved <= unixepoch() - 86400;`)
+    DELETE FROM reviews WHERE saved <= unixepoch() - 86400;
+    DELETE FROM review_events WHERE saved <= unixepoch() - 86400;`)
   sweep()
   let lastSweep = Date.now()
   return {
@@ -72,8 +98,19 @@ export async function openStore(uri, folder = 'data') {
         throw err
       }
     },
-    reviews: (ns) => new Map(get.all(ns).map((r) => [r.id, r.status])),
-    review: (ns, id, status) => set.run(id, ns, status),
+    reviews: (ns) => new Map(get.all(ns).map((r) => [r.id, { status: r.status, revision: r.revision ?? 0 }])),
+    review(ns, id, event) {
+      db.exec('BEGIN IMMEDIATE')
+      try {
+        const { changes } = record.run(id, event.revision, event.actor, event.reason, event.from, event.to)
+        if (changes) set.run(id, ns, event.to)
+        db.exec('COMMIT')
+        return Boolean(changes)
+      } catch (err) {
+        db.exec('ROLLBACK')
+        throw err
+      }
+    },
     close: () => db.close(),
   }
 }

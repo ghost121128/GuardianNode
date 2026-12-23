@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
-import type { Snapshot, Status } from './types'
+import type { Alert, Snapshot, Status } from './types'
 declare global {
   interface Window {
     __GN_SAMPLE__?: Snapshot
   }
 }
-export const offline = !!window.__GN_SAMPLE__
+export const offline = location.protocol === 'file:' && !!window.__GN_SAMPLE__
 
-export function useData() {
-  const [data, setData] = useState<Snapshot | undefined>(window.__GN_SAMPLE__)
+export function useData(expired: () => void) {
+  const [data, setData] = useState<Snapshot | undefined>(offline ? window.__GN_SAMPLE__ : undefined)
   const [disconnected, setDisconnected] = useState(false)
   useEffect(() => {
     if (offline) return
@@ -20,6 +20,7 @@ export function useData() {
       const id = ++seq
       try {
         const r = await fetch('/api/snapshot')
+        if (r.status === 401 && !closed) return expired()
         if (!r.ok) throw Error()
         const next = await r.json()
         if (!closed && id === seq) {
@@ -34,13 +35,16 @@ export function useData() {
       socket = new WebSocket('ws://' + location.host + '/stream')
       socket.onopen = refresh
       socket.onmessage = refresh
-      socket.onclose = () => {
+      socket.onclose = event => {
+        if (!closed && event.code === 4001) return expired()
         if (!closed) {
           setDisconnected(true)
+          refresh()
           timer = window.setTimeout(connect, 3500)
         }
       }
     }
+    refresh()
     connect()
     const poll = window.setInterval(refresh, 20000)
     return () => {
@@ -49,19 +53,24 @@ export function useData() {
       clearTimeout(timer)
       clearInterval(poll)
     }
-  }, [])
-  async function review(id: string, status: Status) {
+  }, [expired])
+  async function review(alert: Alert, status: Status, reason: string) {
+    const { id, revision } = alert
     if (!offline) {
       const res = await fetch('/api/alerts/' + encodeURIComponent(id), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status, revision, reason }),
       })
+      if (res.status === 401) expired()
       if (!res.ok) throw Error()
     }
-    setData(
-      (prev) => prev && { ...prev, alerts: prev.alerts.map((a) => (a.id === id ? { ...a, status } : a)) }
-    )
+    setData(prev => prev && {
+      ...prev,
+      alerts: prev.alerts.map(a => a.id === id && a.revision === revision
+        ? { ...a, status, revision: revision + 1 }
+        : a),
+    })
   }
   return { data, disconnected, review }
 }

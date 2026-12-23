@@ -1,3 +1,4 @@
+import { filterAlerts } from './filter'
 import { useEffect, useState } from 'react'
 import { AppearanceSelector } from './Appearance'
 import {
@@ -20,10 +21,9 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react'
-import { bytes, clock, matches, n } from './types'
+import { bytes, clock, n } from './types'
 import type { Alert, Filters, Preferences, Snapshot, Stats, Rule } from './types'
 import { download, offline } from './data'
-import { localEndpoints, sourceCity } from '../../shared/metrics'
 
 const pageSize = 12
 function Pages({ page, setPage, total }: { page: number; setPage: (p: number) => void; total: number }) {
@@ -155,16 +155,7 @@ export function Feed({
   minutes: number
 }) {
   const width = filter.seconds || minutes * 2
-  const shown = items.filter(
-    (a) =>
-      (!filter.severity || filter.severity === a.severity) &&
-      (!filter.status || a.status === filter.status) &&
-      (!filter.asset || localEndpoints(a).includes(filter.asset)) &&
-      (!filter.source || a.src === filter.source) &&
-      (!filter.city || sourceCity(mode, a.src) === filter.city) &&
-      matches(a, filter.query || '') &&
-      (!until || (a.ts <= until && a.ts > until - width))
-  )
+  const shown = filterAlerts(items, mode, filter, until, width)
   return (
     <>
       <div className="filters">
@@ -247,9 +238,10 @@ export function Detail({
   alert: Alert
   rule: Rule
   clock24: boolean
-  review: () => Promise<void>
+  review: (reason: string) => Promise<void>
   related: () => void
 }) {
+  const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(false)
   return (
@@ -289,14 +281,22 @@ export function Detail({
       <p>{rule.description}</p>
       <h3>Suggested review</h3>
       <p>{rule.advice}</p>
+      {!offline && (
+        <label className="gn-reason">
+          Review reason
+          <input required value={reason} onChange={e => setReason(e.target.value)}
+            placeholder="What did you check?" maxLength={240} />
+        </label>
+      )}
       <button
         className="btn primary"
-        disabled={busy}
+        disabled={busy || (!offline && !reason.trim())}
         onClick={async () => {
           setBusy(true)
           setError(false)
           try {
-            await review()
+            await review(reason.trim())
+            setReason('')
           } catch {
             setError(true)
           } finally {

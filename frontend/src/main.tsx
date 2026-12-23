@@ -14,10 +14,12 @@ import {
   Command,
   FileText,
   LayoutDashboard,
+  LogOut,
   Menu,
   Search,
   Settings2,
   ShieldAlert,
+  SquareTerminal,
   X,
 } from 'lucide-react'
 import { windowData, locations } from '../../shared/metrics'
@@ -31,6 +33,9 @@ import './styles.css'
 import './overview.css'
 import './theme.css'
 import './responsive.css'
+import { Session } from './Session'
+import { CommandChat } from './CommandChat'
+import './commands.css'
 import { QuickTheme, useAppearance } from './Appearance'
 
 const pages = [
@@ -56,6 +61,7 @@ const pages = [
   ['settings', 'Settings', Settings2, 'Settings', 'Manage display preferences and inspect your sensor'],
 ] as const
 const titles = {
+  command: 'Command chat',
   search: 'Search threats',
   notifications: 'Open critical alerts',
   detail: 'Alert details',
@@ -95,7 +101,23 @@ function App() {
       /* file preview without local storage */
     }
   }, [prefs])
-  const { data, disconnected, review } = useData()
+  return (
+    <Session>
+      {({ expired, signOut }) => (
+        <Workspace {...{ prefs, update, light, expired, signOut }} />
+      )}
+    </Session>
+  )
+}
+
+function Workspace({ prefs, update, light, expired, signOut }: {
+  prefs: Preferences
+  update: (next: Preferences) => void
+  light: boolean
+  expired: () => void
+  signOut: () => void
+}) {
+  const { data, disconnected, review } = useData(expired)
   if (!data || data.health === 'Loading')
     return (
       <div className="loading">
@@ -112,6 +134,7 @@ function App() {
       data={data}
       disconnected={disconnected}
       review={review}
+      signOut={signOut}
     />
   )
 }
@@ -122,18 +145,21 @@ function Console({
   data,
   disconnected,
   review,
+  signOut,
 }: {
   light: boolean
   prefs: Preferences
   update: (next: Preferences) => void
   data: Snapshot
   disconnected: boolean
-  review: (id: string, s: Status) => Promise<void>
+  signOut: () => void
+  review: (alert: Alert, s: Status, reason: string) => Promise<void>
 }) {
   const [page, pageTo] = useState<Page>(initialPage),
     [open, setOpen] = useState(false)
   const [collapsed, collapse] = useState(false)
   const [minutes, range] = useState(60)
+  const commandButton = useRef<HTMLButtonElement>(null)
   const navButton = useRef<HTMLButtonElement>(null)
   const closeNav = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -175,6 +201,10 @@ function Console({
           : data.mode === 'pcap'
             ? 'Saved capture'
             : 'Live sensor'
+  function openCommand() {
+    setOpen(false)
+    show('command')
+  }
   function go(next: Page) {
     location.hash = next
     pageTo(next)
@@ -199,6 +229,11 @@ function Console({
   }
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key === '/') {
+        e.preventDefault()
+        setOpen(false)
+        show(prev => prev === 'command' ? null : 'command')
+      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         startSearch()
@@ -224,7 +259,10 @@ function Console({
     if (overlay) {
       dialog.current?.showModal()
       dialog.current?.querySelector('input')?.focus()
-    } else dialog.current?.close()
+    } else if (dialog.current?.open) {
+      dialog.current.close()
+      if (document.activeElement === document.body) commandButton.current?.focus({ preventScroll: true })
+    }
   }, [overlay])
   const chart = (
     <Chart
@@ -293,6 +331,10 @@ function Console({
           ))}
         </nav>
         <div className="bottom">
+          <button className="help-button" title="Command chat" aria-label="Command chat" onClick={openCommand}>
+            <SquareTerminal size={17} />
+            <span>Command chat</span>
+          </button>
           <button
             className="help-button"
             aria-label="Quick guide"
@@ -305,6 +347,12 @@ function Console({
             <BookOpen size={17} />
             <span>Quick guide</span>
           </button>
+          {!offline && (
+            <button className="help-button" title="Sign out" aria-label="Sign out" onClick={signOut}>
+              <LogOut size={17} />
+              <span>Sign out</span>
+            </button>
+          )}
         </div>
       </aside>
       <main inert={open}>
@@ -339,6 +387,17 @@ function Console({
                 <kbd>
                   <Command size={11} /> K
                 </kbd>
+              </button>
+              <button
+                ref={commandButton}
+                className="command-opener"
+                aria-label="Open command chat"
+                aria-keyshortcuts="Control+/ Meta+/"
+                title="Command chat (Ctrl+/ or ⌘/)"
+                onClick={openCommand}
+              >
+                <SquareTerminal size={17} />
+                <span>Command chat</span>
               </button>
               <button
                 className={'sensor-state ' + (online ? 'online' : '')}
@@ -387,7 +446,7 @@ function Console({
                 </span>
                 <span>
                   <b>{prefs.name}</b>
-                  <small>Local analyst</small>
+                  <small>{offline ? 'Offline preview' : 'Local analyst'}</small>
                 </span>
                 <ChevronDown size={14} />
               </button>
@@ -471,14 +530,35 @@ function Console({
       </main>
       <dialog
         ref={dialog}
-        className={overlay === 'map' ? 'map-dialog' : ''}
+        className={overlay === 'command' ? 'command-dialog' : overlay === 'map' ? 'map-dialog' : ''}
         aria-label={overlay ? titles[overlay] : 'Panel'}
         onCancel={() => show(null)}
         onClick={(e) => {
           if (e.target === dialog.current) show(null)
         }}
       >
-        <div className="modal">
+        <CommandChat
+          active={overlay === 'command'}
+          source={source}
+          data={data}
+          stats={stats}
+          minutes={minutes}
+          prefs={prefs}
+          onClose={() => show(null)}
+          navigate={go}
+          view={(filters, next) => {
+            range(next)
+            feed(filters)
+          }}
+          detail={(alert, next) => {
+            if (minutes !== next) interval(0)
+            range(next)
+            pick(alert)
+          }}
+          theme={(theme) => update({ ...prefs, theme })}
+          review={review}
+        />
+        {overlay !== 'command' && <div className="modal">
           <div className="modalhead">
             <h2>{overlay && titles[overlay]}</h2>
             <button className="icon" aria-label="Close" onClick={() => show(null)}>
@@ -495,7 +575,7 @@ function Console({
               alert={current}
               rule={data.rules.find((r) => r.id === current.rule)!}
               clock24={prefs.clock24}
-              review={() => review(current.id, current.status === 'Open' ? 'Reviewed' : 'Open')}
+              review={(reason) => review(current, current.status === 'Open' ? 'Reviewed' : 'Open', reason)}
               related={() => feed({ query: current.src })}
             />
           )}
@@ -543,7 +623,7 @@ function Console({
               )}
             </>
           )}
-        </div>
+        </div>}
       </dialog>
     </div>
   )

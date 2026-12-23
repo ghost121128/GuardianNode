@@ -4,7 +4,32 @@ A local intrusion detection prototype built with React, TypeScript, Recharts, No
 
 ## Run on this Mac
 
-Double-click **Start GuardianNode.command** in the project folder or run `npm start` from that folder. Open [the dashboard](http://127.0.0.1:4317). Stop the server with Control-C in its terminal. The launcher reopens a running demo on the same port.
+Double-click **Start GuardianNode.command** in the project folder or run `npm start` from that folder. Open [the dashboard](http://127.0.0.1:4317). Stop the server with Control-C in its terminal. The launcher reopens a running GuardianNode instance on the same port.
+
+### VS Code
+
+Open the GuardianNode folder and select **Run and Debug → GuardianNode Enterprise (local demo)**. Press **F5** to build the dashboard and start the server with synthetic traffic. If the browser stays closed, use the URL printed in the integrated terminal. A fresh checkout requires the dependency installation below.
+
+Sign in with the latest **one-time sign-in code** from that terminal. The service prints a new code after each successful login. A code stays valid until it is used or the server restarts. Keep the terminal private. Sign out in the sidebar. Sessions expire after eight hours or when the server stops.
+
+### Command chat
+
+Use the terminal button in the header or sidebar, **⌘ /** on macOS or **Ctrl /** on Windows and Linux. Search still uses **⌘ K** or **Ctrl K**. Enter runs the request. Up and Down recall recent requests. Escape closes the dialog.
+
+| Ask in plain language | Command |
+| --- | --- |
+| Show critical alerts from the last 15 minutes | `/alerts critical 15m` |
+| Which IPs triggered the most alerts? | `/top sources` |
+| Explain GN-101 | `/rule GN-101` |
+| Mark the latest critical alert as reviewed | `/review latest critical` |
+| Show reviewed alerts | `/alerts reviewed` |
+| Reopen the latest alert | `/reopen latest` |
+| Switch to light mode | `/theme light` |
+| Open reports | `/open reports` |
+| What can I do? | `/help` |
+
+Read results follow the rolling 5, 15, 30 or 60 minute window. Select a result to open the corresponding view. Review proposals hold the exact alert ID and revision even if new events arrive. Check the target, enter a reason and confirm before saving. A new request or closing the panel cancels a pending change. The most recent 40 commands stay in memory. Use `/clear` to clear them. The parser supports defined app requests and has no shell or external model connection.
+
 
 For the separate **GuardianNode Preview.html**, open the file in a browser. It includes a fixed sample dataset. Filters, charts, review actions and downloads work locally. Refreshing the preview resets review changes.
 
@@ -81,4 +106,4 @@ To include the MongoDB persistence test, set `TEST_MONGO_URI` to a disposable lo
 
 ## Scope
 
-Single-user, loopback-only development build. No authentication, external threat-intelligence calls, trained model, firewall actions or automated remediation. A detection is a review prompt. Rule scores express priority, not confidence. This prototype has not been evaluated for production accuracy, throughput or coverage. See [architecture and API](docs/architecture.md) for limits and extension points.
+Single-user, loopback-only development build. One local analyst signs in through a terminal code. Organization accounts, SSO, role administration, external intelligence feeds and automated remediation remain future work. A detection is a review prompt. Rule scores express priority, not confidence. This prototype has not been evaluated for production accuracy, throughput or coverage. See [architecture and API](docs/architecture.md) for limits and extension points.

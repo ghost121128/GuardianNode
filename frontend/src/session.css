@@ -1,0 +1,66 @@
+.gn-access {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: var(--canvas);
+}
+.gn-access form {
+  width: min(100%, 410px);
+  padding: clamp(22px, 5vw, 34px);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--ink);
+}
+.gn-name, .gn-access button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+  font-weight: 620;
+}
+.gn-name svg { width: 26px; height: 26px }
+.gn-name span, .gn-access small {
+  color: var(--ink-quiet);
+  font-size: 12px;
+  font-weight: 450;
+}
+.gn-name span { border-left: 1px solid var(--field-edge); padding-left: 9px }
+.gn-access h1 { font-size: 22px; letter-spacing: -.03em; margin: 30px 0 9px }
+.gn-access p { color: var(--ink-secondary); line-height: 1.55; font-size: 14px }
+.gn-access label { display: block; margin: 24px 0 10px; font-size: 13px; font-weight: 550 }
+.gn-access input, .gn-access button {
+  border-radius: 6px;
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+}
+.gn-access input {
+  font-size: 16px;
+  font-weight: 400;
+  margin-top: 8px;
+  background: var(--canvas);
+  border: 1px solid var(--field-edge);
+}
+.gn-access button {
+  justify-content: center;
+  color: var(--primary-text);
+  background: var(--action);
+  font-size: 14px;
+  margin: 18px 0;
+}
+.gn-access button:enabled:hover { background: var(--action-emphasis) }
+.gn-access [role="alert"] { color: var(--critical); font-size: 13px }
+.gn-access small { display: block; text-align: center }
+.gn-reason { display: grid; gap: 6px; margin-top: 14px; font-size: 13px }
+.gn-reason input {
+  background: var(--canvas);
+  padding: 9px 10px;
+  font-size: 14px;
+  border-radius: 5px;
+  color: var(--ink);
+  border: 1px solid var(--field-edge);
+}

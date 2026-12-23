@@ -16,6 +16,7 @@ export class Engine {
     this.flows = []
     this.health = 'Loading'
     this.pending = []
+    this.reviewing = new Set()
   }
   async load() {
     this.saved = await this.store.reviews(this.ns)
@@ -30,7 +31,11 @@ export class Engine {
       sample.bytes += flow.bytes
     }
     const alerts = detect(batch, this.ns)
-    for (const alert of alerts) alert.status = this.saved.get(alert.id) || 'Open'
+    for (const alert of alerts) {
+      const saved = this.saved.get(alert.id)
+      alert.status = saved?.status ?? 'Open'
+      alert.revision = saved?.revision ?? 0
+    }
     this.pending.push({ key: this.ns + '-' + ts, sample, alerts })
     if (this.pending.length >= 80 || this.health === 'Running') await this.flush()
     this.samples.push(sample)
@@ -50,12 +55,21 @@ export class Engine {
   async flush() {
     if (this.pending.length) await this.store.write(this.pending.splice(0))
   }
-  async review(id, status) {
+  async review(id, status, { revision, actor, reason }) {
     const alert = this.alerts.find((a) => a.id === id)
     if (!alert) return false
-    await this.store.review(this.ns, id, status)
-    alert.status = status
-    return true
+    if (this.reviewing.has(id) || alert.revision !== revision || alert.status === status) return 'stale'
+    this.reviewing.add(id)
+    try {
+      const event = { actor, reason, from: alert.status, to: status, revision: revision + 1 }
+      const saved = await this.store.review(this.ns, id, event)
+      if (saved === false) return 'stale'
+      alert.status = status
+      alert.revision = event.revision
+      return true
+    } finally {
+      this.reviewing.delete(id)
+    }
   }
   snapshot() {
     return {

@@ -28,7 +28,9 @@ const ns = mode + '-' + createHash('sha256').update(scope).digest('hex').slice(0
 const store = await openStore(process.env.GUARDIANNODE_MONGO_URI, process.env.GUARDIANNODE_DATA)
 const engine = new Engine(mode, ns, store)
 await engine.load()
-const api = makeAPI(engine)
+const api = makeAPI(engine, {
+  onCode: (code) => console.log('GuardianNode • Next one-time sign-in code • ' + code),
+})
 const port = Number(process.env.PORT || 4317)
 let sensor
 let closing = false

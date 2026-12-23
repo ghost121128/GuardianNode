@@ -29,10 +29,14 @@ The six rules in `backend/detect.js` score individual summaries or a single sour
 
 ## HTTP and WebSocket
 
-The service listens on IPv4 loopback and allows the local host and port only. Browser requests use the same origin. Helmet supplies response headers and the REST API allows 240 requests per minute per source. No authentication is provided. Keep it off shared networks and do not proxy it publicly.
+The service listens on IPv4 loopback and allows the local host and port only. Browser requests use the same origin. Helmet supplies response headers and the REST API allows 240 requests per minute per source. Local sign-in uses a one-time code printed in the server terminal. A successful exchange issues an eight-hour, HTTP-only, SameSite Strict cookie for a single local analyst and rotates the code. Mutations require an exact matching Origin. All data endpoints and WebSocket upgrades check the session. Sign-out and expiry close associated sockets and clear the interface. The standalone file preview only renders synthetic data and never calls the API. Keep it off shared networks and do not proxy it publicly.
 
 | Method and path | Result |
 | --- | --- |
+| GET /ready | Public local launcher readiness marker |
+| POST /api/login | Exchange the current terminal code for a local session |
+| GET /api/session | Verify the local session and return role and expiry |
+| POST /api/logout | Invalidate the session, close streams and expire the cookie |
 | GET /api/health | Source mode, sensor state and storage backend |
 | GET /api/snapshot | Session metadata, rules, bounded records and batch counters |
 | GET /api/stats | Counts for total, critical, high and medium detections |
@@ -43,7 +47,7 @@ The service listens on IPv4 loopback and allows the local host and port only. Br
 | PATCH /api/alerts/:id | Change the status to Open or Reviewed |
 | WS /stream | A refresh notification triggers a new snapshot read |
 
-The five reporting endpoints accept `?minutes=5`, `15`, `30` or `60` and default to 60. Each interval excludes its start and includes its end. The console and API share `shared/metrics.js`. The HTTP patch requires a JSON body such as `{"status":"Reviewed"}`. An unknown detection returns 404. An invalid status or reporting interval returns 400.
+The five reporting endpoints accept `?minutes=5`, `15`, `30` or `60` and default to 60. Each interval excludes its start and includes its end. The console and API share `shared/metrics.js`. The same review operation serves both the command panel and the alert dialog. A PATCH requires a JSON body such as `{"status":"Reviewed","revision":0,"reason":"Checked the approved maintenance window"}`. A stale revision or pending update returns 409. SQLite records status and the attributed review event in one transaction. MongoDB updates the status and appends the event in one document. SQLite sweeps events after 24 hours. MongoDB retains the event history until the review document expires, about 24 hours after its last write. Raw commands are kept out of storage. An unknown detection returns 404. An invalid status or reporting interval returns 400.
 
 ## Future work
 

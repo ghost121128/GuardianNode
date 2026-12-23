@@ -125,7 +125,7 @@ async function roundTrip(uri, folder) {
     await e.load()
     await e.ingest(fixture)
     await e.flush()
-    await e.review(e.alerts[0].id, 'Reviewed')
+    await e.review(e.alerts[0].id, 'Reviewed', { revision: 0, actor: 'test', reason: 'Checked' })
   } finally {
     await store.close()
   }
@@ -136,6 +136,7 @@ async function roundTrip(uri, folder) {
     await resumed.ingest(fixture)
     await resumed.flush()
     assert.equal(resumed.alerts[0].status, 'Reviewed')
+    assert.equal(resumed.alerts[0].revision, 1)
     assert.equal(resumed.alerts[1].status, 'Open')
     assert.equal((await next.reviews('another-run')).size, 0)
   } finally {
@@ -158,35 +159,106 @@ test('REST views, status validation, origin guard and socket update', async () =
   const engine = new Engine('demo', 'test', memory)
   await engine.load()
   await engine.ingest(fixture)
-  const api = makeAPI(engine)
+  let code
+  const api = makeAPI(engine, { onCode: (next) => { code = next } })
   api.server.listen(0, '127.0.0.1')
   await once(api.server, 'listening')
   const base = 'http://127.0.0.1:' + api.server.address().port
-  const get = (name) => fetch(base + '/api/' + name)
-  const socket = new WebSocket(base.replace('http', 'ws') + '/stream', { origin: base })
+  const post = (path, body, cookie = '') => fetch(base + '/api/' + path, {
+    method: 'POST',
+    headers: { Origin: base, 'Content-Type': 'application/json', Cookie: cookie },
+    body: JSON.stringify(body),
+  })
+  const stream = base.replace('http', 'ws') + '/stream'
+  let socket
   try {
+    for (const route of ['session', 'snapshot', 'health', 'stats', 'threat-feed'])
+      assert.equal((await fetch(base + '/api/' + route)).status, 401)
+    const denied = new WebSocket(stream, { origin: base })
+    await once(denied, 'error', { signal: AbortSignal.timeout(2000) })
+    assert.equal((await post('login', { code: 'invalid' })).status, 401)
+    const first = code
+    const login = await post('login', { code: first })
+    assert.equal(login.status, 200)
+    assert.equal((await post('login', { code: first })).status, 401)
+    const cookie = login.headers.get('set-cookie').split(';')[0]
+    const get = (name) => fetch(base + '/api/' + name, { headers: { Cookie: cookie } })
+    socket = new WebSocket(stream, { origin: base, headers: { Cookie: cookie } })
     await once(socket, 'open')
     assert.equal((await (await get('stats')).json()).Total, 3)
     assert.equal((await (await get('ai-insights')).json()).source, 'rules')
     for (const route of ['health', 'attack-map', 'analytics', 'snapshot', 'threat-feed'])
       assert.equal((await get(route)).status, 200)
     assert.equal((await get('stats?minutes=0')).status, 400)
-    const review = (id, status, origin = base) =>
+    const review = (id, status, origin = base, reason = 'Checked') =>
       fetch(base + '/api/alerts/' + id, {
         method: 'PATCH',
-        body: JSON.stringify({ status }),
-        headers: { Origin: origin, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, revision: 0, reason }),
+        headers: { Cookie: cookie, Origin: origin, 'Content-Type': 'application/json' },
       })
     const id = engine.alerts[0].id
     assert.equal((await review(id, 'Reviewed', 'https://example.org')).status, 403)
     assert.equal((await review(id, 'Bad')).status, 400)
+    assert.equal((await review(id, 'Reviewed', base, '  ')).status, 400)
+    assert.equal(engine.alerts[0].revision, 0)
     assert.equal((await review('missing', 'Reviewed')).status, 404)
     const signal = once(socket, 'message', { signal: AbortSignal.timeout(3000) })
     assert.equal((await review(id, 'Reviewed')).status, 200)
     assert.equal(String((await signal)[0]), 'refresh')
     assert.equal((await (await get('threat-feed')).json())[0].status, 'Reviewed')
+    assert.equal((await review(id, 'Open')).status, 409)
+    const closed = once(socket, 'close', { signal: AbortSignal.timeout(2000) })
+    assert.equal((await post('logout', {}, cookie)).status, 204)
+    assert.equal((await closed)[0], 4001)
+    assert.equal((await get('snapshot')).status, 401)
+    assert.equal((await review(id, 'Reviewed')).status, 401)
   } finally {
-    socket.terminate()
+    socket?.terminate()
     await api.stop()
+  }
+})
+
+
+test('expired sign-in cannot read samples', async () => {
+  let code
+  const api = makeAPI(new Engine('demo', 'expiry', memory), {
+    lifetime: 40, onCode: next => { code = next },
+  })
+  api.server.listen(0, '127.0.0.1')
+  await once(api.server, 'listening')
+  try {
+    const base = 'http://127.0.0.1:' + api.server.address().port
+    const login = await fetch(base + '/api/login', {
+      method: 'POST',
+      headers: { Origin: base, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code }),
+    })
+    assert.equal(login.status, 200)
+    const cookie = login.headers.get('set-cookie').split(';')[0]
+    await new Promise(resolve => setTimeout(resolve, 65))
+    const response = await fetch(base + '/api/snapshot', { headers: { Cookie: cookie } })
+    assert.equal(response.status, 401)
+  } finally {
+    await api.stop()
+  }
+})
+
+test('duplicate review cannot overwrite the original reason', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'gn-event-'))
+  const { DatabaseSync } = await import('node:sqlite')
+  const store = await openStore(undefined, dir)
+  const db = new DatabaseSync(path.join(dir, 'guardian.sqlite'), { readOnly: true })
+  try {
+    const event = { actor: 'local-analyst', revision: 1, from: 'Open', to: 'Reviewed', reason: 'Validated' }
+    assert.equal(store.review('demo', 'alert-id', event), true)
+    assert.equal(store.review('demo', 'alert-id', { ...event, reason: 'Duplicate' }), false)
+    const history = db.prepare('SELECT reason, revision FROM review_events').all()
+    assert.equal(history.length, 1)
+    assert.equal(history[0].reason, 'Validated')
+    assert.equal(history[0].revision, 1)
+  } finally {
+    db.close()
+    await store.close()
+    rmSync(dir, { recursive: true, force: true })
   }
 })

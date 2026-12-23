@@ -9,6 +9,7 @@
     "jsx": "react-jsx",
     "strict": true,
     "allowJs": true,
+    "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true

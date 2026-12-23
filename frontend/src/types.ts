@@ -14,6 +14,7 @@ export type Alert = {
   name: string
   evidence: string
   status: Status
+  revision: number
 }
 export type Flow = Pick<Alert, 'ts' | 'src' | 'dst' | 'protocol' | 'direction' | 'port'> & {
   bytes: number
