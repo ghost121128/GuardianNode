@@ -294,7 +294,7 @@ function Console({
       <aside id="navigation" className={open ? 'open' : ''}>
         <div className="brandbar">
           <button className="brand" onClick={() => go('dashboard')} aria-label="QuellHawk overview">
-            <Logo animate={page === 'dashboard'} />
+            <Logo />
             <span>QuellHawk</span>
           </button>
           <button
@@ -377,7 +377,7 @@ function Console({
               aria-label="QuellHawk home"
               onClick={() => go('dashboard')}
             >
-              <Logo animate={page === 'dashboard'} />
+              <Logo />
               <span>QuellHawk</span>
             </button>
             <div className="page-heading">

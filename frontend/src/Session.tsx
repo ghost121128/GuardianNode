@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Logo } from './Logo'
+import { Intro } from './Intro'
 import { offline } from './data'
 import './session.css'
 
@@ -12,10 +13,14 @@ export function Session({ children }: { children: (actions: Actions) => ReactNod
   const [busy, setBusy] = useState(!offline)
   const [error, setError] = useState('')
   const [code, setCode] = useState('')
+  // A restored session uses the launch intro once. Only a new login starts a second one.
+  const [intro, setIntro] = useState<'launch' | 'dashboard' | null>('launch')
+  const finishIntro = useCallback(() => setIntro(null), [])
   const signingOut = useRef(false)
   const expired = useCallback(() => {
     setAccess(null)
     setCode('')
+    setIntro(null)
     setError(signingOut.current ? '' : 'Session ended. Enter the latest code to sign in again.')
   }, [])
 
@@ -72,8 +77,10 @@ export function Session({ children }: { children: (actions: Actions) => ReactNod
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code: code.trim() }),
       })
-      if (res.ok) setAccess(await res.json())
-      else if (res.status === 429) setError('Too many attempts. Try again in a minute.')
+      if (res.ok) {
+        setAccess(await res.json())
+        setIntro('dashboard')
+      } else if (res.status === 429) setError('Too many attempts. Try again in a minute.')
       else if (res.status === 401) setError('Invalid or used code. Enter the latest code from the terminal.')
       else throw Error()
     } catch {
@@ -84,11 +91,10 @@ export function Session({ children }: { children: (actions: Actions) => ReactNod
     }
   }
 
-  if (offline || access) return children({ expired, signOut })
-  return (
+  const page = offline || access ? children({ expired, signOut }) : (
     <main className="gn-access">
       <form onSubmit={event => { event.preventDefault(); signIn() }}>
-        <div className="gn-name"><Logo full animate /></div>
+        <div className="gn-name"><Logo full /></div>
         <h1>Sign in to QuellHawk</h1>
         <p>Copy the latest one-time code from the terminal where you started QuellHawk.</p>
         <label>
@@ -102,5 +108,11 @@ export function Session({ children }: { children: (actions: Actions) => ReactNod
         <small>QuellHawk Enterprise · Local analyst</small>
       </form>
     </main>
+  )
+  return (
+    <>
+      {intro && <Intro phase={intro} onFinish={finishIntro} />}
+      {page}
+    </>
   )
 }
