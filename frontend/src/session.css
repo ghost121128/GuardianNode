@@ -21,14 +21,14 @@
   font-size: 16px;
   font-weight: 620;
 }
-.gn-name svg { width: 26px; height: 26px }
-.gn-name span, .gn-access small {
+.gn-name { justify-content: center }
+.brand-lockup { display: block; border-radius: 12px; background: white }
+.gn-access small {
   color: var(--ink-quiet);
   font-size: 12px;
   font-weight: 450;
 }
-.gn-name span { border-left: 1px solid var(--field-edge); padding-left: 9px }
-.gn-access h1 { font-size: 22px; letter-spacing: -.03em; margin: 30px 0 9px }
+.gn-access h1 { font-size: 22px; letter-spacing: -.03em; margin: 20px 0 9px; text-align: center }
 .gn-access p { color: var(--ink-secondary); line-height: 1.55; font-size: 14px }
 .gn-access label { display: block; margin: 24px 0 10px; font-size: 13px; font-weight: 550 }
 .gn-access input, .gn-access button {

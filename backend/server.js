@@ -25,11 +25,15 @@ const args = values.pcap
 for (const range of values.local || []) args.push('--local', range)
 const scope = JSON.stringify([args, values.pcap && statSync(values.pcap).mtimeMs])
 const ns = mode + '-' + createHash('sha256').update(scope).digest('hex').slice(0, 12)
-const store = await openStore(process.env.GUARDIANNODE_MONGO_URI, process.env.GUARDIANNODE_DATA)
+// Retain existing deployment settings and review data across the rename.
+const store = await openStore(
+  process.env.QUELLHAWK_MONGO_URI ?? process.env.GUARDIANNODE_MONGO_URI,
+  process.env.QUELLHAWK_DATA ?? process.env.GUARDIANNODE_DATA
+)
 const engine = new Engine(mode, ns, store)
 await engine.load()
 const api = makeAPI(engine, {
-  onCode: (code) => console.log('GuardianNode • Next one-time sign-in code • ' + code),
+  onCode: (code) => console.log('QuellHawk • Next one-time sign-in code • ' + code),
 })
 const port = Number(process.env.PORT || 4317)
 let sensor
@@ -40,7 +44,7 @@ api.server.on('error', async (err) => {
   process.exitCode = 1
 })
 api.server.listen(port, '127.0.0.1', () => {
-  console.log(`GuardianNode • ${mode} • ${store.name} • http://127.0.0.1:${api.server.address().port}`)
+  console.log(`QuellHawk • ${mode} • ${store.name} • http://127.0.0.1:${api.server.address().port}`)
   sensor = startSensor(engine, args, api.notify)
   sensor.done.catch((err) => {
     if (closing) return

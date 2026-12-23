@@ -4,7 +4,7 @@ cd "${0:A:h}"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 export PORT="${PORT:-4317}"
 url="http://127.0.0.1:$PORT"
-if curl -fsS --max-time 2 "$url/ready" 2>/dev/null | grep -qx 'GuardianNode'; then
+if curl -fsS --max-time 2 "$url/ready" 2>/dev/null | grep -qx 'QuellHawk'; then
   open "$url"
   exit
 fi
@@ -14,10 +14,10 @@ if [[ ! -f frontend/dist/index.html ]]; then
   npm run build
 fi
 echo "Starting the sample stream on $url"
-echo "Stop GuardianNode with Control-C in this window."
+echo "Stop QuellHawk with Control-C in this window."
 (
   for attempt in {1..40}; do
-    if curl -fsS --max-time 1 "$url/ready" 2>/dev/null | grep -qx 'GuardianNode'; then
+    if curl -fsS --max-time 1 "$url/ready" 2>/dev/null | grep -qx 'QuellHawk'; then
       open "$url"
       break
     fi

@@ -14,7 +14,9 @@ const notices = readFileSync('docs/third-party-notices.txt', 'utf8')
   .replaceAll('&', '&amp;')
   .replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;')
+const artwork = readFileSync('frontend/dist/quellhawk.png').toString('base64')
 const html = read('index.html')
+  .replace('href="/quellhawk.png"', 'href="data:image/png;base64,' + artwork + '"')
   .replace(/<script [^>]*src="[^"]*app.js"[^>]*><\/script>/, '')
   .replace(/<link [^>]*href="[^"]*index.css"[^>]*>/, () => '<style>' + read('index.css') + '</style>')
   .replace(
@@ -28,4 +30,4 @@ const html = read('index.html')
       notices +
       '</pre></template></body>'
   )
-writeFileSync(process.argv[2] || 'GuardianNode Preview.html', html)
+writeFileSync(process.argv[2] || 'QuellHawk Preview.html', html)

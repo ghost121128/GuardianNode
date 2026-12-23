@@ -67,7 +67,7 @@ const titles = {
   detail: 'Alert details',
   map: 'Attack Map',
   recommendations: 'Review recommendations',
-  help: 'GuardianNode help',
+  help: 'QuellHawk help',
   sources: 'Source IPs',
 }
 type Page = (typeof pages)[number][0]
@@ -122,7 +122,7 @@ function Workspace({ prefs, update, light, expired, signOut }: {
     return (
       <div className="loading">
         <Logo />
-        <h2>GuardianNode</h2>
+        <h2>QuellHawk</h2>
         <p>{disconnected ? 'Local service unavailable. Reconnecting…' : 'Loading sensor data…'}</p>
       </div>
     )
@@ -285,9 +285,9 @@ function Console({
       {open && <div className="dim" onClick={() => setOpen(false)} />}
       <aside id="navigation" className={open ? 'open' : ''}>
         <div className="brandbar">
-          <button className="brand" onClick={() => go('dashboard')} aria-label="GuardianNode overview">
+          <button className="brand" onClick={() => go('dashboard')} aria-label="QuellHawk overview">
             <Logo />
-            <span>GuardianNode</span>
+            <span>QuellHawk</span>
           </button>
           <button
             className="collapse-button"
@@ -338,7 +338,7 @@ function Console({
           <button
             className="help-button"
             aria-label="Quick guide"
-            title="GuardianNode help"
+            title="QuellHawk help"
             onClick={() => {
               setOpen(false)
               show('help')
@@ -370,11 +370,11 @@ function Console({
             </button>
             <button
               className="mini-brand"
-              aria-label="GuardianNode home"
+              aria-label="QuellHawk home"
               onClick={() => go('dashboard')}
             >
               <Logo />
-              <span>GuardianNode</span>
+              <span>QuellHawk</span>
             </button>
             <div className="page-heading">
               <h1>{active[3]}</h1>
@@ -442,7 +442,7 @@ function Console({
                     .slice(0, 2)
                     .map((word) => Array.from(word)[0])
                     .join('')
-                    .toLocaleUpperCase() || 'G'}
+                    .toLocaleUpperCase() || 'Q'}
                 </span>
                 <span>
                   <b>{prefs.name}</b>

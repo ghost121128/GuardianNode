@@ -1,4 +1,4 @@
-GuardianNode third-party notices
+QuellHawk third-party notices
 
 World Atlas · Natural Earth map geometry. Converted from world-atlas 2.0.2 using topojson-client.
 

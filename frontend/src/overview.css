@@ -58,8 +58,8 @@
   font-weight: 660;
 }
 .brand svg {
-  width: 28px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
 }
 .collapse-button,
 .close-nav {
@@ -1071,7 +1071,8 @@
     gap: 5px;
   }
   .brandbar svg:not(.lucide) {
-    width: 24px;
+    width: 26px;
+    height: 26px;
   }
   .shell nav {
     padding-inline: 9px;

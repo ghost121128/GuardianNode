@@ -27,22 +27,20 @@ import land from './land.json'
 import { clock } from './types'
 import type { Filters, Insight, Stats } from './types'
 
-export function Logo() {
+// Use the same artwork in the app and in the self-contained HTML export.
+const artwork = document.querySelector<HTMLLinkElement>('#quellhawk-artwork')!.href
+
+export function Logo({ full = false }: { full?: boolean }) {
+  if (full) return <img className="brand-lockup" src={artwork} alt="QuellHawk" width={108} height={108} />
+  // Frame just the lock above the wordmark without altering the supplied artwork.
   return (
-    <svg width="30" height="34" viewBox="0 0 32 36" fill="none" aria-hidden="true">
-      <path fill="var(--brand)" d="M16 1 30 6v9c0 9-5.5 15.2-14 20C7.5 30.2 2 24 2 15V6z" />
-      <path stroke="white" strokeWidth="2.1" d="m10 19 6-9 6 9-6 6z" />
-      {[
-        [10, 19],
-        [16, 10],
-        [22, 19],
-        [16, 25],
-      ].map(([x, y]) => (
-        <circle key={x + '-' + y} cx={x} cy={y} r="2.5" fill="white" />
-      ))}
+    <svg width="32" height="32" viewBox="150 26 952 952" fill="none" aria-hidden="true"
+      style={{ borderRadius: '22%', background: 'white' }}>
+      <image href={artwork} width="1254" height="1254" />
     </svg>
   )
 }
+
 export function Chart({
   stats,
   minutes,

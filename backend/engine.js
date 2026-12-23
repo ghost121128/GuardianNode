@@ -88,7 +88,9 @@ export class Engine {
 
 export function startSensor(engine, args, notify) {
   const py =
-    process.env.GUARDIANNODE_PYTHON || (existsSync('.venv/bin/python') ? '.venv/bin/python' : 'python3')
+    process.env.QUELLHAWK_PYTHON ||
+    process.env.GUARDIANNODE_PYTHON ||
+    (existsSync('.venv/bin/python') ? '.venv/bin/python' : 'python3')
   const child = spawn(py, ['-u', '-m', 'sensor', ...args], { stdio: ['ignore', 'pipe', 'inherit'] })
   const exit = new Promise((resolve, reject) => {
     child.on('error', reject)

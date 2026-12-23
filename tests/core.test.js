@@ -172,6 +172,7 @@ test('REST views, status validation, origin guard and socket update', async () =
   const stream = base.replace('http', 'ws') + '/stream'
   let socket
   try {
+    assert.equal(await (await fetch(base + '/ready')).text(), 'QuellHawk')
     for (const route of ['session', 'snapshot', 'health', 'stats', 'threat-feed'])
       assert.equal((await fetch(base + '/api/' + route)).status, 401)
     const denied = new WebSocket(stream, { origin: base })

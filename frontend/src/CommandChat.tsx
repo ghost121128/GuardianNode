@@ -236,7 +236,7 @@ export function CommandChat({ active, source, data, stats, minutes, prefs, onClo
   }
 
   return (
-    <section className="cc" aria-label="GuardianNode Enterprise">
+    <section className="cc" aria-label="QuellHawk Enterprise">
       <div className="cc-head">
         <SquareTerminal className="cc-logo" size={23} />
         <div><h2>Command chat</h2><small>Enterprise · {source}</small></div>

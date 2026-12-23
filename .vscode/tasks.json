@@ -3,7 +3,7 @@
   "tasks": [
     {
       "type": "process",
-      "label": "Build GuardianNode dashboard",
+      "label": "Build QuellHawk dashboard",
       "command": "npm",
       "args": [
         "run",

@@ -1468,8 +1468,8 @@ dialog::backdrop,
     font-weight: 720;
   }
   .mini-brand svg {
-    width: 26px;
-    height: 31px;
+    width: 28px;
+    height: 28px;
   }
 }
 @media (max-width: 740px) {

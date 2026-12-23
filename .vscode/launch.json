@@ -4,10 +4,10 @@
     {
       "type": "node",
       "request": "launch",
-      "name": "GuardianNode Enterprise (local demo)",
+      "name": "QuellHawk Enterprise (local demo)",
       "cwd": "${workspaceFolder}",
       "program": "${workspaceFolder}/backend/server.js",
-      "preLaunchTask": "Build GuardianNode dashboard",
+      "preLaunchTask": "Build QuellHawk dashboard",
       "console": "integratedTerminal",
       "skipFiles": [
         "<node_internals>/**"

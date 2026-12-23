@@ -1,14 +1,16 @@
-# GuardianNode
+<p align="center"><img src="frontend/public/quellhawk.png" alt="QuellHawk hawk-eye lock" width="156" /></p>
+
+# QuellHawk
 
 A local intrusion detection prototype built with React, TypeScript, Recharts, Node.js, Express and a Python sensor. The dashboard opens with a simulated hour of activity and adds a batch every five seconds. Demo mode never accesses a network interface.
 
 ## Run on this Mac
 
-Double-click **Start GuardianNode.command** in the project folder or run `npm start` from that folder. Open [the dashboard](http://127.0.0.1:4317). Stop the server with Control-C in its terminal. The launcher reopens a running GuardianNode instance on the same port.
+Double-click **Start QuellHawk.command** in the project folder or run `npm start` from that folder. Open [the dashboard](http://127.0.0.1:4317). Stop the server with Control-C in its terminal. The launcher reopens a running QuellHawk instance on the same port.
 
 ### VS Code
 
-Open the GuardianNode folder and select **Run and Debug → GuardianNode Enterprise (local demo)**. Press **F5** to build the dashboard and start the server with synthetic traffic. If the browser stays closed, use the URL printed in the integrated terminal. A fresh checkout requires the dependency installation below.
+Open the QuellHawk folder and select **Run and Debug → QuellHawk Enterprise (local demo)**. Press **F5** to build the dashboard and start the server with synthetic traffic. If the browser stays closed, use the URL printed in the integrated terminal. A fresh checkout requires the dependency installation below.
 
 Sign in with the latest **one-time sign-in code** from that terminal. The service prints a new code after each successful login. A code stays valid until it is used or the server restarts. Keep the terminal private. Sign out in the sidebar. Sessions expire after eight hours or when the server stops.
 
@@ -31,7 +33,7 @@ Use the terminal button in the header or sidebar, **⌘ /** on macOS or **Ctrl /
 Read results follow the rolling 5, 15, 30 or 60 minute window. Select a result to open the corresponding view. Review proposals hold the exact alert ID and revision even if new events arrive. Check the target, enter a reason and confirm before saving. A new request or closing the panel cancels a pending change. The most recent 40 commands stay in memory. Use `/clear` to clear them. The parser supports defined app requests and has no shell or external model connection.
 
 
-For the separate **GuardianNode Preview.html**, open the file in a browser. It includes a fixed sample dataset. Filters, charts, review actions and downloads work locally. Refreshing the preview resets review changes.
+For the separate **QuellHawk Preview.html**, open the file in a browser. It includes a fixed sample dataset. Filters, charts, review actions and downloads work locally. Refreshing the preview resets review changes.
 
 ## Fresh checkout
 
@@ -72,7 +74,7 @@ The Security posture ring reports the percentage of alerts rated below critical 
 
 ## Sensor options
 
-The saved-capture and interface modes require Scapy. The server automatically uses the project virtual environment on macOS and Linux if it exists. Set `GUARDIANNODE_PYTHON` to select another Python executable.
+The saved-capture and interface modes require Scapy. The server automatically uses the project virtual environment on macOS and Linux if it exists. Set `QUELLHAWK_PYTHON` to select another Python executable.
 
 ```sh
 python3 -m venv .venv
@@ -86,13 +88,15 @@ The defaults classify private IPv4 ranges, loopback, IPv6 unique-local and IPv6 
 
 ## Storage
 
-The default SQLite database lives under `data/`. Set `GUARDIANNODE_DATA` to select another directory. For MongoDB start an authorized database, then run the following with its connection URI.
+The default SQLite database lives under `data/`. Set `QUELLHAWK_DATA` to select another directory. For MongoDB start an authorized database, then run the following with its connection URI.
 
 ```sh
-GUARDIANNODE_MONGO_URI=mongodb://127.0.0.1:27017 npm start
+QUELLHAWK_MONGO_URI=mongodb://127.0.0.1:27017 npm start
 ```
 
-This selects the `guardiannode` database and creates `logs` and `reviews` collections with expiry indexes. Connection errors stop startup. Keep secrets out of source control. The app saves five-second totals and alerts, including IP metadata, plus review decisions. It does not store packet contents. The retention target is 24 hours from writes, with periodic cleanup in SQLite during operation and MongoDB TTL cleanup. Data may remain while a service is stopped. The dashboard uses the current sensor session. Replaying identical demo intervals or the same unchanged capture restores retained review decisions. A live session starts with an empty view.
+The `QUELLHAWK_` settings take precedence over the previous `GUARDIANNODE_` settings. Existing installations keep the same default SQLite file (`data/guardian.sqlite`), review history, display preferences and `GN-` rule IDs.
+
+MongoDB keeps the `guardiannode` database name and creates `logs` and `reviews` collections with expiry indexes. Connection errors stop startup. Keep secrets out of source control. The app saves five-second totals and alerts, including IP metadata, plus review decisions. It does not store packet contents. The retention target is 24 hours from writes, with periodic cleanup in SQLite during operation and MongoDB TTL cleanup. Data may remain while a service is stopped. The dashboard uses the current sensor session. Replaying identical demo intervals or the same unchanged capture restores retained review decisions. A live session starts with an empty view.
 
 ## Checks
 

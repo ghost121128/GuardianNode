@@ -13,6 +13,7 @@ node_modules/
 frontend/dist/
 *.tsbuildinfo
 
+QuellHawk Preview.html
 GuardianNode Preview.html
 datasets/*
 !datasets/README.md

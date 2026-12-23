@@ -56,7 +56,7 @@ export function makeAPI(engine, options) {
     rateLimit({ windowMs: 60000, limit: 240, standardHeaders: true, legacyHeaders: false })
   )
   app.use('/api', express.json({ limit: '2kb' }))
-  app.get('/ready', (_, res) => res.type('text').send('GuardianNode'))
+  app.get('/ready', (_, res) => res.type('text').send('QuellHawk'))
   sessions.install(app)
   app.get('/api/snapshot', (_, res) => res.json(engine.snapshot()))
   app.get('/api/health', (_, res) =>

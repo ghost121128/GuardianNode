@@ -77,7 +77,7 @@ export function Session({ children }: { children: (actions: Actions) => ReactNod
       else if (res.status === 401) setError('Invalid or used code. Enter the latest code from the terminal.')
       else throw Error()
     } catch {
-      setError('Sign-in unavailable. Check that GuardianNode is running.')
+      setError('Sign-in unavailable. Check that QuellHawk is running.')
     } finally {
       setBusy(false)
       setCode('')
@@ -88,9 +88,9 @@ export function Session({ children }: { children: (actions: Actions) => ReactNod
   return (
     <main className="gn-access">
       <form onSubmit={event => { event.preventDefault(); signIn() }}>
-        <div className="gn-name"><Logo /> GuardianNode <span>Enterprise</span></div>
-        <h1>Sign in to GuardianNode</h1>
-        <p>Copy the latest one-time code from the terminal where you started GuardianNode.</p>
+        <div className="gn-name"><Logo full /></div>
+        <h1>Sign in to QuellHawk</h1>
+        <p>Copy the latest one-time code from the terminal where you started QuellHawk.</p>
         <label>
           Sign-in code
           <input type="password" autoComplete="one-time-code" autoCapitalize="off"
@@ -99,7 +99,7 @@ export function Session({ children }: { children: (actions: Actions) => ReactNod
         </label>
         {error && <p role="alert">{error}</p>}
         <button disabled={busy || !code.trim()}>{busy ? 'Checking…' : 'Sign in'} <ArrowRight size={16} /></button>
-        <small>Local workspace · Analyst access</small>
+        <small>QuellHawk Enterprise · Local analyst</small>
       </form>
     </main>
   )

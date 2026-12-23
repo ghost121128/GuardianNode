@@ -1,4 +1,4 @@
-# GuardianNode architecture
+# QuellHawk architecture
 
 ```mermaid
 flowchart LR

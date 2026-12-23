@@ -464,7 +464,7 @@ export function Reports({ data, stats, minutes }: { data: Snapshot; stats: Stats
         .join(',')
     ),
   ].join('\r\n')
-  const file = 'guardiannode-' + data.mode + '-' + data.end
+  const file = 'quellhawk-' + data.mode + '-' + data.end
   return (
     <>
       <section className="card pad report">
